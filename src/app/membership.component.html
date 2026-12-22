@@ -1,0 +1,45 @@
+﻿<section aria-labelledby="membership-title">
+  <h2 id="membership-title">Free Gateway CW membership</h2>
+  @if (member) {
+    <div class="certificate">
+      <strong>Gateway CW</strong>
+      <em>From Wire to Wireless</em>
+      <p>Certificate of lifetime membership</p>
+      <strong>{{ member.name }}</strong>
+      @if (member.callsign) { <b>{{ member.callsign }}</b> }
+      <p>GCW #{{ member.number }} · Member since {{ member.joined }}</p>
+      <em>Telegraph Road · St. Louis, Missouri</em>
+    </div>
+    <button (click)="print()">Print or save as PDF</button>
+  } @else if (token) {
+    <p>Confirm your email to view your lifetime membership number and certificate. If you’re already a member, your number stays the same.</p>
+    <button [disabled]="busy" (click)="confirm()">Confirm and view membership</button>
+  } @else {
+    <p>Membership is optional. Everyone can explore the archive and listen to the nets. Join for a permanent GCW number and a printable certificate.</p>
+    <form ngNativeValidate (ngSubmit)="request()">
+      @if (!recovering) {
+        <label>Name for your certificate
+          <input name="memberName" autocomplete="name" required maxlength="80" pattern=".*\S.*" [(ngModel)]="name">
+        </label>
+        <label>Base call sign (optional)
+          <input name="memberCall" maxlength="16" pattern="[A-Za-z0-9Øø]{3,16}" [(ngModel)]="callsign">
+        </label>
+      }
+      <label>Email address
+        <input name="memberEmail" type="email" autocomplete="email" required maxlength="254" [(ngModel)]="email">
+      </label>
+      @if (!recovering) {
+        <label class="opt-in">
+          <input type="checkbox" name="announcements" [(ngModel)]="announcements">
+          Email me about upcoming nets, special events and announcements.
+        </label>
+        <p>We keep your details private. Leaving this unchecked won’t change an existing subscription.</p>
+      }
+      <button [disabled]="busy">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
+      <button class="switch" type="button" [disabled]="busy" (click)="recovering = !recovering; feedback = ''">
+        {{ recovering ? 'Join Gateway CW' : 'Already a member? Retrieve your certificate' }}
+      </button>
+    </form>
+  }
+  <p role="status">{{ feedback }}</p>
+</section>

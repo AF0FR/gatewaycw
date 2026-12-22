@@ -1,0 +1,51 @@
+﻿@if (configuring) {
+  <form ngNativeValidate (ngSubmit)="save()">
+    <label>Frequency (MHz)
+      <input required name="frequency" inputmode="decimal" pattern="(?=.*[1-9])[0-9]{1,5}(\.[0-9]{1,6})?" maxlength="12"
+        placeholder="e.g. 7.055" [(ngModel)]="frequency">
+    </label>
+    <label>Start time (optional, {{ zone }})
+      <input type="datetime-local" name="startTime" [(ngModel)]="startTime">
+    </label>
+    <label>Historical message (optional)
+      <textarea name="message" rows="2" maxlength="300" [(ngModel)]="draft"></textarea>
+    </label>
+    <div class="row">
+      <button type="submit" [disabled]="busy">{{ startTime ? 'Set standby' : 'Go live' }}</button>
+      <button type="button" class="link" [disabled]="busy" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+} @else if (scheduled) {
+  <div class="row">
+    <strong role="status"><span class="standby">Standby</span> {{ current?.frequency }} MHz · Starts {{ scheduled }}</strong>
+    <button class="link" [disabled]="busy" (click)="save()">Cancel net</button>
+  </div>
+} @else if (current?.session) {
+  <div class="row">
+    <strong role="status"><span class="live">Live</span> {{ current?.frequency }} MHz</strong>
+    <button class="link" [disabled]="busy" (click)="save()">End net</button>
+  </div>
+  @if (current?.message) {
+    <div class="message">
+      <button class="link" [attr.aria-expanded]="revealed" (click)="revealed = !revealed">
+        {{ revealed ? 'Hide' : 'Reveal' }} historical message
+      </button>
+      <p [class.blurred]="!revealed" [attr.aria-hidden]="!revealed">{{ current?.message }}</p>
+      @if (revealed && practiceText) {
+        <button class="link" (click)="practice.emit(practiceText)">Load in Morse player ↓</button>
+      }
+    </div>
+  }
+} @else if (current) {
+  <div class="row">
+    <strong role="status">Net offline</strong>
+    <button (click)="configuring = true">Start net</button>
+  </div>
+} @else if (!unavailable) {
+  Checking net status…
+}
+@if (feedback || unavailable) {
+  <div role="status">{{ unavailable ? 'Live status unavailable.' : feedback }}
+    <button class="link" (click)="refresh()">Refresh</button>
+  </div>
+}

@@ -1,0 +1,203 @@
+<header id="top">
+  <strong><img src="assets/gatewaycw/emblem.svg" alt="" width="48" height="48">Gateway CW</strong>
+  <nav aria-label="Gateway CW">
+    <a routerLink="." fragment="net">On the air</a>
+    <a routerLink="." fragment="history">History</a>
+    <a routerLink="." fragment="learn">Learn Morse</a>
+    <a routerLink="." fragment="archive">Contribute</a>
+    <a class="join" routerLink="." fragment="membership">Join</a>
+  </nav>
+  <a href="https://af0fr.com/">← AF0FR</a>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <small>Telegraph Road · Missouri</small>
+      <h1>From Wire<br>to <em>Wireless</em></h1>
+      <p>Discover the story of Telegraph Road, learn Morse code, and join a community of amateur radio operators keeping the tradition alive in St. Louis and beyond.</p>
+      <div class="actions">
+        <a class="button" routerLink="." fragment="net">View net schedule</a>
+        <a routerLink="." fragment="history">Explore the history ↓</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 500 410" aria-hidden="true">
+      <defs>
+        <clipPath id="sky"><path d="M10 400V245a240 240 0 0 1 480 0v155Z"/></clipPath>
+        <pattern id="lines" width="4" height="5" patternUnits="userSpaceOnUse"><path stroke="#fff3d3" d="M0 0H4"/></pattern>
+        <g id="pole" fill="#142f30">
+          <path d="M-6 0L6 0L10 380H-10ZM-76 28H76V37H-76ZM-59 69H59V77H-59Z"/>
+          <path stroke="#142f30" stroke-width="4" fill="none" d="M-43 34L0 66 43 34M-62 29V15M62 29V15M-33 29V15M33 29V15M-46 70V56M46 70V56"/>
+        </g>
+      </defs>
+      <g clip-path="url(#sky)">
+        <path fill="#e9d8af" d="M0 0H500V410H0Z"/>
+        <circle cx="362" cy="176" r="78" fill="#cd542a"/>
+        <path fill="url(#lines)" d="M0 0H500V410H0Z"/>
+        <path fill="#829586" d="M0 180Q80 171 210 254T500 196V410H0Z"/>
+        <path fill="#416461" d="M0 305Q150 294 298 270T500 223V410H0Z"/>
+        <path fill="#244746" d="M185 330C211 160 264 52 322 52S433 160 459 330H415C401 181 364 67 322 67S243 181 229 330Z"/>
+        <path fill="#142f30" d="M0 275Q150 286 315 301Q420 312 500 302V410H0Z"/>
+        <path fill="#f6eacf" d="M315 301C252 314 247 320 326 339S419 381 414 410H221C323 384 366 368 304 348S225 313 315 301Z"/>
+        <use href="#pole" transform="translate(119 57) rotate(-3) scale(.9)"/>
+        <use href="#pole" transform="translate(175 173) scale(.38)"/>
+        <use href="#pole" transform="translate(242 230) scale(.21)"/>
+        <use href="#pole" transform="translate(279 265) scale(.11)"/>
+        <path stroke="#142f30" stroke-width="1.8" fill="none" d="M0 22Q29 78 65 77Q108 175 151 180Q196 231 229 234Q255 264 272 267L309 300M0 8Q96 94 176 71Q180 153 199 180Q232 217 255 234L286 267 313 300M0 58Q80 135 164 109Q166 176 192 195L252 243 284 273 311 300"/>
+      </g>
+    </svg>
+  </section>
+  <section id="net">
+    <div>
+      <small>01 / On the air</small>
+      <h2>Gateway CW schedule</h2>
+      <gcw-activity (practice)="loadDispatch($event)"></gcw-activity>
+      <p>Both regular nets are planned. Start dates and frequencies will be announced here.</p>
+    </div>
+    <article class="regular-net">
+      <h3><span>40m</span> Gateway CW Net</h3>
+      <p class="schedule">Every Tuesday · 7 PM Central</p>
+      <details>
+        <summary>25–30 minutes · Format and opening script</summary>
+        <p>After check-ins, net control sends <b>The Weekly Telegraph</b>, a short message from telegraph history. One week you might copy a dispatch about the opening of the St. Louis–New Orleans line. Another might take you inside a railroad telegraph office.</p>
+        <p>The net closes with an optional comments round. When net control invites comments, send your call sign and wait to be called.</p>
+        <code>CQ GCW GCW GCW DE AF0FR AF0FR K<br>GE ALL WELCOME TO GATEWAY CW NET<br>QNI K</code>
+      </details>
+    </article>
+    <article class="regular-net">
+      <h3><span>80m</span> Telegraph Road Roundtable</h3>
+      <p class="schedule">First Tuesday of each month · 7:30 PM Central</p>
+      <details>
+        <summary>Open-ended · Format and opening script</summary>
+        <p>Settle in for a conversation about telegraph history, equipment and life on the air. Tell us about a key you restored, a landmark along Telegraph Road or the operator who helped you learn CW.</p>
+        <p>The roundtable has its own check-in. Join directly on 80 meters and stay as long as you like.</p>
+        <code>CQ GCW GCW GCW DE AF0FR AF0FR K<br>GE ALL WELCOME TO TELEGRAPH ROAD ROUNDTABLE<br>QNI K</code>
+      </details>
+    </article>
+    <article class="event">
+      <h3>Telegraph Road Special Event</h3>
+      <p class="schedule">Saturday–Sunday, July 24–25, 2027</p>
+      <p>Listen for historical dispatches on 80m, 40m and 20m CW. We may also operate on 15m and 10m if conditions allow.</p>
+      <p class="schedule">Tuesday, July 27, 2027 · 7 PM Central</p>
+      <p>Join the 40m Gateway CW anniversary net to commemorate the completion of the People’s Line between St. Louis and New Orleans on July 27, 1850.</p>
+      <details>
+        <summary>Station details</summary>
+        <p>We’ll post weekend operating hours, frequencies and the special event call sign here.</p>
+      </details>
+    </article>
+    <div>
+      <h3>How to check in</h3>
+      <p>Operators of all experience levels are welcome. We use NetLogger for check-ins. Each gathering stays on one frequency. When AF0FR leads either net, listen for</p>
+      <code>CQ GCW GCW GCW DE AF0FR AF0FR K</code>
+      <p>GCW identifies the net. The call sign after <b>DE</b> identifies net control.</p>
+      <p>When you hear <b>QNI K</b>, send your call sign once and wait for acknowledgment.</p>
+      <p class="net-note">For slower sending, ask net control with <b>QRS</b>.</p>
+      <a download href="assets/gatewaycw/net-control.txt">Download net control scripts ↓</a>
+    </div>
+  </section>
+  <section id="history">
+    <div><small>02 / Local history</small><h2>The road before the wire</h2>
+      <p>From St. Louis, follow the Mississippi south to the mouth of the Meramec. Long before anyone strung a wire here, a traveler heading south had to solve a practical problem. How do you get across?</p>
+      <h3>1776 · Crossing the Meramec</h3>
+      <p>Under Spanish rule, the lieutenant governor offered land to anyone who would establish a ferry on the Meramec. Jean Baptiste Gamache took up the offer about a mile upstream from the river’s mouth. The crossing linked the settlements of St. Louis and Ste. Genevieve.</p>
+    </div>
+    <article>
+      <h3>1789 · The King’s Trace</h3>
+      <p>Long before it carried messages by wire, this road carried travelers. A Jefferson County history traces the King’s Trace, also called El Camino Real, to an Indigenous trail marked as a road in 1789. South of St. Louis, travelers crossed the Meramec at Gamache’s ferry.</p>
+      <p>Follow the county account past the ferry through the places we know today as Kimmswick and Sulphur Springs. The road continued toward Ste. Genevieve and New Madrid.</p>
+      <a href="https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2">Read the Jefferson County history (PDF, p. 2) ↗</a>
+    </article>
+    <div><small>1844 – 1849</small><h2>A message outruns the mail</h2>
+      <p>Imagine pressing a key in Washington and moving a pencil in Baltimore. On May 24, 1844, Samuel Morse sent “What hath God wrought?” from the Capitol to Alfred Vail at Baltimore’s Mount Clare railroad depot.</p>
+      <p>The strips below show how a message became a physical record. Look closely at the handwritten letters beneath the marks. Morse wrote them in pencil and Annie Ellsworth traced them in ink.</p>
+    </div>
+    <article>
+      <h3>December 19, 1847 · News from across the river</h3>
+      <p>In a letter from St. Louis, Henry S. Carter told Harriet V. Reel the line had reached the opposite bank. He imagined hearing from her every day. A second note in the same record describes a hoped-for New Year’s greeting, if the crew could get wires across the Mississippi in time.</p>
+      <a href="https://mohistory.mobiusconsortium.org/repositories/2/archival_objects/17070">Read the Missouri Historical Society’s letter excerpts ↗</a>
+      <p>Immigration was swelling the city. Housing was scarce, and a cholera epidemic struck in 1849. A <a href="https://npgallery.nps.gov/GetAsset/b14b36d1-12cd-468f-af94-e76a23fbc4b7#page=11">National Register study of the region</a> puts the city’s population at about 63,500 in 1848 and 100,000 just five years later.</p>
+    </article>
+    <figure>
+      <small class="scroll-hint">Scroll sideways to follow the tape ↔</small>
+      <div class="tape" tabindex="0" role="region" aria-label="Scroll horizontally to examine the telegraph tape">
+        <a href="assets/gatewaycw/morse-1844.jpg"><img loading="lazy" width="11237" height="1120" src="assets/gatewaycw/morse-1844.jpg" alt="Long strip of telegraph paper with coded marks and handwritten transcription"></a>
+      </div>
+      <figcaption><a href="https://www.loc.gov/resource/mcc.019/?sp=1">First telegraph message, May 24, 1844 ↗</a> · Library of Congress, Manuscript Division. Select the image for the full scan.</figcaption>
+    </figure>
+    <div><small>1850 · Missouri</small><h2>How Telegraph Road got its name</h2>
+      <p>According to the <a href="https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2">Jefferson County account</a>, crews planted telegraph poles along the old trail. After 1850, people came to call the route Telegraph Road.</p>
+      <p>The name preserves a clue. Where exactly did the wire run through Oakville? A dated photograph, survey or property record could help locate a stretch of the line.</p>
+    </div>
+    <article>
+      <h3>March 21 · St. Louis to Cape Girardeau</h3>
+      <p>A history of St. Louis records the opening of service between these two Missouri river towns. It describes this section as the last northern link in a longer project to reach New Orleans.</p>
+      <h3>July 27 · The People’s Line</h3>
+      <p>The same account dates completion of Henry O’Reilly’s St. Louis–New Orleans line to July 27, 1850. Dispatches traveled between the cities that day. The distinction matters because news from Louisiana had already reached St. Louis over other connections.</p>
+      <a href="https://ldsgenealogy.com/MO/books/History-of-Saint-Louis-City-and-County-from-the-earliest-periods-to-the-present-day-including-biographical-sketches-of-representative-men-part-96.htm">Read History of Saint Louis City and County, part 96 ↗</a>
+    </article>
+    @defer (on viewport) {
+      <gcw-route-map />
+    } @placeholder {
+      <div class="col-span-full min-h-[340px]" aria-label="Loading route map"></div>
+    }
+    <figure class="network">
+      <a href="assets/gatewaycw/barr-1853.jpg"><img loading="lazy" width="2512" height="1800" src="assets/gatewaycw/barr-1853.jpg" alt="Charles Barr’s 1853 map of telegraph stations across the United States and British North America"></a>
+      <figcaption><a href="https://www.loc.gov/item/97683602/">Telegraph stations, 1853 ↗</a> · Charles B. Barr, Library of Congress, Geography and Map Division. Select the map to enlarge it.</figcaption>
+    </figure>
+    <article>
+      <h3>1853 · Read the map like a customer</h3>
+      <p>Find St. Louis, then follow the Mississippi south toward New Orleans. Now look at the rate table on the left. The prices are for messages sent from Pittsburgh. What would it cost to reach each city?</p>
+      <p>Barr mapped a network of stations. At this scale you can investigate connections between cities, but you can’t place an individual pole along today’s road.</p>
+      <h3>1861 – 1866 · Across land and sea</h3>
+      <p>By 1861 a telegraph line crossed the continent. In 1866 a lasting Atlantic cable connection linked North America and Europe. A message could cross an ocean while its sender was still at the telegraph office.</p>
+      <a href="https://www.loc.gov/static/collections/samuel-morse-papers/articles-and-essays/collection-highlights/impact-of-the-telegraph.html">Library of Congress · The impact of the telegraph ↗</a>
+    </article>
+    <figure>
+      <div class="panorama-scroll" tabindex="0" role="region" aria-label="St. Louis panorama, 1855">
+        <div class="panorama">
+          <a href="assets/gatewaycw/st-louis-left-1855.jpg"><img loading="lazy" width="1024" height="321" src="assets/gatewaycw/st-louis-left-1855.jpg" alt="Left panel of the St. Louis waterfront with a locomotive and a steamboat on the Mississippi"></a>
+          <a href="assets/gatewaycw/st-louis-right-1855.jpg"><img loading="lazy" width="1024" height="320" src="assets/gatewaycw/st-louis-right-1855.jpg" alt="Right panel with warehouses along the levee and wagons on the near bank"></a>
+        </div>
+      </div>
+      <figcaption><a href="https://www.loc.gov/item/2006690475/">Saint Louis, MO. in 1855 ↗</a> · Leopold Gast &amp; Brother, Library of Congress. Look for the locomotives, wagons and steamboats in this two-part lithograph. Each could carry a letter. Five years before this scene, a message could already reach New Orleans without boarding any of them.</figcaption>
+    </figure>
+    <div><small>1921 · Amateur radio</small><h2>Across the Atlantic by radio</h2>
+      <p>In December 1921, amateur operator Paul Godley listened in Scotland for stations transmitting from North America. Among the signals he copied was 1BCG in Connecticut. The operators could now send code across the Atlantic without a cable between them.</p>
+    </div>
+    <article>
+      <h3>Listen for a call sign</h3>
+      <p>Try <b>1BCG</b> in the <a routerLink="." fragment="learn">Morse player</a>. On a continuous wave (CW) transmitter, pressing the key turns a radio signal on. Releasing it creates the spaces that separate the sounds into letters.</p>
+      <a href="https://www.arrl.org/transatlantic">ARRL · The amateur transatlantic tests ↗</a>
+    </article>
+  </section>
+  <section id="learn">
+    <div><small>03 / Learn Morse</small><h2>Listen for the rhythm</h2>
+      <p>American Morse used on landlines included long dashes and pauses inside some letters. Operators listened for the clicks of a sounder. In amateur radio, operators use International Morse and hear a tone as the signal switches on and off.</p>
+      <p>Try E and T. A dash lasts as long as three dots. Then try your call sign.</p>
+    </div>
+    <form #practice="ngForm" (ngSubmit)="play()">
+      <h3>International Morse</h3>
+      <label>Text to play
+        <input name="text" [(ngModel)]="message" maxlength="300" required pattern="[A-Za-z0-9 ]+" [disabled]="playing">
+      </label>
+      <output>{{ practice.invalid || !message.trim() ? 'Enter letters or numbers' : encoded }}</output>
+      <label>Speed · {{ speed }} words per minute
+        <input name="speed" type="range" min="5" max="25" [(ngModel)]="speed" [disabled]="playing">
+      </label>
+      <button [disabled]="playing || practice.invalid || !message.trim()">▶ Play code</button>
+      <button type="button" (click)="stop()" [disabled]="!playing">Stop</button>
+      <p role="status">{{ soundError }}</p>
+    </form>
+  </section>
+  <section id="archive">
+    <div><small>04 / Community archive</small><h2>Help trace the line</h2></div>
+    <article>
+      <p>Have a Telegraph Road photo, map or family story? Tell us its source, approximate date and what we may share. Keep the original.</p>
+      <a href="mailto:af0fr.radio@gmail.com?subject=Telegraph%20Road%20archive">Email a research lead ↗</a>
+      <p>For corrections, include the passage and your source. To volunteer, share your call sign, preferred band and availability.</p>
+      <a href="mailto:af0fr.radio@gmail.com?subject=Gateway%20CW%20correction">Suggest a correction ↗</a> ·
+      <a href="mailto:af0fr.radio@gmail.com?subject=Gateway%20CW%20volunteer">Volunteer for net control ↗</a>
+    </article>
+  </section>
+  <gcw-membership id="membership"></gcw-membership>
+</main>
+<footer><strong>Gateway CW</strong><a routerLink="." fragment="top">Back to top ↑</a><a href="https://af0fr.com/">← AF0FR</a></footer>

@@ -1,0 +1,6 @@
+"""Run once against each new Gateway CW database."""
+from app.routes import gcw_log, membership
+
+if __name__ == "__main__":
+    membership.initialize()
+    gcw_log.initialize()

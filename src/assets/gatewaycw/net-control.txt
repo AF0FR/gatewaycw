@@ -1,0 +1,24 @@
+﻿GATEWAY CW     /     FROM WIRE TO WIRELESS
+Replace bracketed text before sending. Use your own station call.
+
+40m   Tuesday 1900 Central   /   Gateway CW Net
+CQ GCW GCW GCW DE [CALL] [CALL] K
+GE ALL WELCOME TO GATEWAY CW NET
+QNI K
+[Acknowledge calls. Repeat QNI as needed. Match sending speed.]
+THE WEEKLY TELEGRAPH
+[Send the dispatch. Offer a repeat.]
+ANY COMMENTS K
+[Invite each responding station in turn.]
+
+80m   First Tuesday 1930 Central   /   Telegraph Road Roundtable
+CQ GCW GCW GCW DE [CALL] [CALL] K
+GE ALL WELCOME TO TELEGRAPH ROAD ROUNDTABLE
+QNI K
+[Take fresh check-ins. Introduce a topic and pass the key in order.]
+
+Either session
+ANY LATE CHECK INS QNI K
+TNX ALL 73 GATEWAY CW NET CLOSED DE [CALL] SK
+
+Use NetLogger for logging. End the live activity on Gateway CW when finished.
