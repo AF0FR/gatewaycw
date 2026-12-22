@@ -188,7 +188,7 @@
       <a routerLink="/history" fragment="line">The People’s Line →</a>
       <a routerLink="/learn" [state]="{net:true}">Rehearse a check-in →</a>
     </div>
-    <gcw-event-log />
+    @defer (on immediate) { <gcw-event-log /> } @placeholder { <p>Loading listening log…</p> }
   </section>
 }
 @case ('history') {
@@ -206,7 +206,11 @@
       }
     </div>
     <article aria-live="polite">
-      <small>{{selected.year}}</small>
+      <div class="steps">
+        <button [disabled]="!position" (click)="selected=milestones[position-1]">← Earlier</button>
+        <small>{{selected.year}} · {{position+1}} / {{milestones.length}}</small>
+        <button [disabled]="position===milestones.length-1" (click)="selected=milestones[position+1]">Later →</button>
+      </div>
       <h3>{{selected.title}}</h3><p>{{selected.text}}</p>
       <div class="actions">
         @if (selected.anchor) {
@@ -315,6 +319,26 @@
       <gcw-oakville />
     } @placeholder { <div class="col-span-full min-h-[480px]">Loading the Oakville comparison…</div> }
   </section>
+  <section id="equipment" class="exhibit">
+    <div class="col-span-full"><small>Photographic study · 1908 and 1943</small>
+      <h2>Inside the telegraph office</h2>
+      <p>What happened at the end of a wire? Compare two later offices. Neither photograph identifies the equipment on Telegraph Road in 1850.</p>
+    </div>
+    @for (photo of photographs; track photo.file) {
+      <figure>
+        <a routerLink="/archive" [queryParams]="{image:photo.file}" fragment="viewer">
+          <img loading="lazy" class="w-full h-72 object-contain bg-[#142f30]" [src]="'assets/gatewaycw/'+photo.file" [alt]="photo.title">
+        </a>
+        <figcaption><small>{{photo.year}} · {{photo.author}}</small>
+          <h3>{{photo.title}}</h3><p>{{photo.detail}}</p>
+          <div class="actions">
+            <a routerLink="/archive" [queryParams]="{image:photo.file}" fragment="viewer">Inspect photograph →</a>
+            <a [href]="photo.source">Catalog record ↗</a>
+          </div>
+        </figcaption>
+      </figure>
+    }
+  </section>
   <div id="instrument">
     @defer (on viewport) { <gcw-telegraph [manual]="manual" /> }
     @placeholder { <div class="min-h-[400px]">Loading the working telegraph…</div> }
@@ -362,7 +386,7 @@
       }
     </div>
     <figure>
-      <h3>{{artifact.title}}</h3>
+      <h3 id="viewer">{{artifact.title}}</h3>
       <p>{{artifact.kind}} · {{artifact.author}}, {{artifact.year}}</p>
       <label>Zoom · {{zoom}}%
         <input type="range" min="100" max="600" step="25" [(ngModel)]="zoom">

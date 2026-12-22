@@ -32,17 +32,46 @@
     <rect x="590" y="43" width="60" height="8" fill="#fff1c5"/>
     <circle cx="633" cy="47" r="15" fill="#ecc485"/>
     <circle cx="633" cy="47" r="6" fill="#69411c"/>
+    <rect [attr.x]="part.x" [attr.y]="part.y" [attr.width]="part.w" [attr.height]="part.h" rx="8" stroke="#fff4cb" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
   </svg>
-  <div class="strip"><code>{{tape || '· · ·'}}</code><strong>{{received || 'Awaiting dispatch'}}</strong></div>
+  <div class="strip"><code>{{tape || '· · ·'}}</code><strong>{{lesson ? 'Copy the marks above' : received || 'Awaiting dispatch'}}</strong></div>
 </div>
+<div class="options" role="group" aria-label="Inspect the circuit">
+  @for (item of parts; track item.name) {
+    <button [attr.aria-pressed]="part===item" (click)="part=item">{{item.name}}</button>
+  }
+</div>
+<p aria-live="polite">{{part.note}}</p>
+<small>Receiving desk · Telegraph Road</small>
+<p>Send your own message or copy a practice dispatch based on the timeline. The exercises use newly written phrases. A slash on the tape separates words.</p>
+<label>Exercise
+  <select [disabled]="active" [ngModel]="lesson" (ngModelChange)="choose($event)">
+    <option [ngValue]="undefined">Send my own message</option>
+    @for (item of lessons; track item.label) { <option [ngValue]="item">{{item.label}}</option> }
+  </select>
+</label>
+@if (lesson) { <p>{{lesson.hint}}</p> }
 <form (ngSubmit)="send()">
-  <label>Message · letters and numbers<input [(ngModel)]="message" name="dispatch" maxlength="48" [disabled]="active"></label>
+  @if (!lesson) { <label>Message · letters and numbers<input [(ngModel)]="message" name="dispatch" maxlength="48" [disabled]="active"></label> }
   <label>Speed<select [(ngModel)]="speed" name="speed" [disabled]="active">
     @for (n of [6,12,18,24]; track n) { <option [ngValue]="n">{{n}} WPM</option> }
   </select></label>
   <label><input type="checkbox" name="sound" [(ngModel)]="sound" [disabled]="active"> Clicks</label>
-  <button [disabled]="active || !text">Send</button><button type="button" [disabled]="!active" (click)="stop()">Stop</button>
+  <button [disabled]="active || !text">{{lesson ? 'Receive dispatch' : 'Send'}}</button><button type="button" [disabled]="!active" (click)="stop()">Stop</button>
 </form>
+@if (lesson) {
+  <details><summary>Morse reference</summary>
+    <div class="alphabet">@for (entry of letters; track entry.char) { <code>{{entry.char}} {{entry.code}}</code> }</div>
+  </details>
+  <form (ngSubmit)="check()">
+    <label>Your transcription<input name="copy" autocomplete="off" maxlength="48" [(ngModel)]="copy" (ngModelChange)="score=undefined"></label>
+    <button [disabled]="status!=='Delivered' || !attempted">Check copy</button>
+  </form>
+  @if (score!==undefined) {
+    <p role="status"><b>{{score}}% accuracy · {{lesson.answer}}</b><br>{{lesson.note}}</p>
+    <button (click)="choose(lesson)">Try again</button>
+  }
+}
 <p>This model uses modern International Morse and adds a text transcription. American landline operators used a different code. The clicks represent the arm moving in and out. Nothing leaves your browser.</p>
 <details open><summary>What moves the arm?</summary>
   <p>A battery supplies the current. Pressing the key completes the circuit. In the receiving register, current through a coil magnetizes an iron core. The magnet pulls a hinged arm toward it, pressing the other end against moving paper. Release the key and a spring returns the arm. A longer press makes a longer mark.</p>

@@ -16,7 +16,7 @@ import { TrainerComponent } from './trainer.component';
 import { EventLogComponent } from './event-log.component';
 import { OakvilleComponent } from './oakville.component';
 import { TelegraphComponent } from './telegraph.component';
-import { collection, milestones, records, shaffner, lemay, negatives } from './collection';
+import { photographs, collection, milestones, records, shaffner, lemay, negatives } from './collection';
 
 @Component({
   standalone: true,
@@ -46,13 +46,15 @@ export class GatewayCwPage {
   readonly chapters = [
     ['trace','The King’s Trace'],['construction','Building the line'],['line','The People’s Line'],
     ['meramec','The Meramec'],['route','Route map'],['oakville','Oakville then and now'],
-    ['instrument','Working telegraph'],['radio','Amateur radio'],['questions','Research questions']
+    ['equipment','Equipment photos'],['instrument','Working telegraph'],['radio','Amateur radio'],['questions','Research questions']
   ];
   readonly milestones = milestones;
   selected = milestones.find(m => m.year === '1850')!;
   readonly dispatch = milestones[Math.floor(Date.now()/86400000) % milestones.length];
   readonly collection = collection;
-  artifact = collection[1];
+  readonly photographs = photographs;
+  artifact = collection.find(item=>item.file===this.route.queryParamMap.get('image')) ?? collection[1];
+  get position() {return milestones.indexOf(this.selected);}
   zoom = 100;
   query = '';
   get results() {

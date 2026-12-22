@@ -1,6 +1,6 @@
 import {Component, OnDestroy, input} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {clean, encode, notes} from './morse';
+import {accuracy, clean, encode, letters, notes} from './morse';
 
 @Component({
   selector:'gcw-telegraph',
@@ -11,6 +11,35 @@ import {clean, encode, notes} from './morse';
 export class TelegraphComponent implements OnDestroy {
   manual = input.required<string>();
   message = 'ST LOUIS';
+  readonly parts = [
+    {name:'Battery', x:25, y:84, w:60, h:58, note:'The battery supplies the current. Trace the short connection from the battery to the pivot on the key.'},
+    {name:'Key', x:82, y:77, w:100, h:62, note:'Watch the gap under the brass lever. Each time the key touches the contact, current flows through the line.'},
+    {name:'Line', x:188, y:16, w:283, h:45, note:'The wire follows the road on poles. Look for the small insulating supports where the wire meets each pole.'},
+    {name:'Register', x:497, y:24, w:157, h:117, note:'The magnet pulls down the left end of the arm. The right end rises to mark the passing paper.'}
+  ];
+  part = this.parts[1];
+  readonly letters = letters;
+  readonly lessons = [
+    {label:'1789 · Route south',hint:'The older name of the road, two words.',answer:'KINGS TRACE',note:'The King’s Trace carried travelers before the telegraph followed the route.'},
+    {label:'March 1850 · Opening day',hint:'The Missouri town at the receiving end, two words.',answer:'CAPE GIRARDEAU',note:'Service from St. Louis to Cape Girardeau opened March 21.'},
+    {label:'July 1850 · Southern terminus',hint:'The Louisiana city reached on July 27, two words.',answer:'NEW ORLEANS',note:'Dispatches traveled the completed People’s Line on July 27.'},
+    {label:'1853 · River cable',hint:'Copy the length in digits followed by the unit.',answer:'1600 FEET',note:'The 1855 inventory gives this length for the 1853 Meramec cable. The original crossing remains uncertain.'}
+  ];
+  lesson?: typeof this.lessons[number];
+  copy = '';
+  score?: number;
+  get attempted() {return !!clean(this.copy);}
+  choose(lesson?: typeof this.lesson) {
+    this.lesson = lesson;
+    this.copy = this.tape = this.received = '';
+    this.score = undefined;
+    this.status = 'Line ready';
+  }
+  check() {
+    if (this.lesson && this.status==='Delivered' && this.attempted) {
+      this.score = accuracy(this.lesson.answer,this.copy);
+    }
+  }
   speed = 12;
   sound = true;
   active = false;
@@ -20,7 +49,7 @@ export class TelegraphComponent implements OnDestroy {
   status = 'Line ready';
   private audio?: AudioContext;
   private timers: number[] = [];
-  get text() {return clean(this.message);}
+  get text() {return this.lesson?.answer ?? clean(this.message);}
 
   private click(at:number, press:boolean) {
     const ctx = this.audio;
@@ -38,6 +67,7 @@ export class TelegraphComponent implements OnDestroy {
 
   send() {
     if (this.active || !this.text) return;
+    this.score = undefined;
     this.active = true;
     this.tape = this.received = '';
     this.status = 'Sending';

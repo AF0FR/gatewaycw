@@ -7,8 +7,11 @@ export const milestones = [
   {year:'1850', title:'The People’s Line', text:'The St. Louis to Cape Girardeau section opens in March. Dispatches reach New Orleans on the completed line in July.', anchor:'line', practice:'ST LOUIS TO NEW ORLEANS'},
   {year:'1853', title:'A network of stations', text:'Charles Barr maps telegraph stations and rates. Follow the Mississippi between St. Louis and New Orleans.', anchor:'rates', practice:'TELEGRAPH STATIONS'},
   {year:'1866', title:'An ocean crossing', text:'A lasting cable connection carries messages across the Atlantic.', anchor:'cable', practice:'ATLANTIC CABLE'},
+  {year:'1908', title:'Reading the tape', text:'A photograph of Barclay equipment shows operators working with paper tape. Follow the strip from the instrument to the reader.', anchor:'equipment', practice:'MESSAGE RECEIVED'},
   {year:'1909', title:'A crossroads in Oakville', text:'A county plat marks Telegraph Road, two stores and a school near the junction of Baumgartner and Cliff Cave roads.', anchor:'oakville', practice:'OAKVILLE CROSSROADS'},
   {year:'1921', title:'Across the Atlantic by radio', text:'In Scotland, Paul Godley copies the signal of Connecticut amateur station 1BCG.', anchor:'radio', practice:'1BCG'},
+  {year:'1943', title:'A room full of connections', text:'In Chicago, Jack Delano photographs a railroad telegraph switchboard. Look for the cords that connect rows of sockets.', anchor:'equipment', practice:'UNION STATION'},
+  {year:'1961', title:'Twelve frames on Telegraph Road', text:'A job index records twelve negatives of the 5500 block. What might the photographs reveal about the roadside?', anchor:'questions', practice:'TELEGRAPH ROAD'},
   {year:'2027', title:'Telegraph Road returns to the air', text:'The planned special event invites operators to copy historical dispatches on the amateur bands.', anchor:'', practice:'CQ GCW GCW DE AF0FR K'}
 ];
 
@@ -81,3 +84,13 @@ records.push(
   {year:'1961',title:'5500 block of Telegraph Road',desc:'Missouri Historical Society · job P0403-61339, index only',url:negatives},
   {year:'Lemay',title:'An earlier alignment on Wachtel',desc:'Missouri State Parks · Lemay survey, search for Wachtel',url:lemay}
 );
+
+const board = {year:1943,kind:'Photograph',title:'Switchboard at Chicago Union Station',
+  author:'Jack Delano · Library of Congress',file:'switchboard-1943.jpg',
+  source:'https://www.loc.gov/resource/fsa.8d24981/',practice:'UNION STATION',
+  detail:'Follow a loop of cord up to the sockets under the operator’s hand. This is the Pennsylvania Railroad telegraph room in Chicago in January 1943.'};
+collection.push(board);
+export const photographs = collection.filter(item=>item.kind==='Photograph');
+for (const photo of photographs) {
+  records.push({year:String(photo.year),title:photo.title,desc:photo.author+' · Telegraph equipment photograph',url:photo.source});
+}

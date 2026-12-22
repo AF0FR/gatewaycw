@@ -21,3 +21,7 @@ details {border-top:1px solid #142f3044;padding:1rem 0}
 summary {cursor:pointer;font:bold 1.35rem Georgia}
 a {text-decoration:underline}
 @media(max-width:600px){span {order:3;width:100%}}
+.options,.alphabet {display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.options button {padding:.45rem .75rem}
+.options button[aria-pressed=false] {background:transparent;color:#142f30}
+.alphabet code {flex:1 0 7rem;font-size:1rem}
