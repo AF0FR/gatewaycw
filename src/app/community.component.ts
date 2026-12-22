@@ -18,6 +18,7 @@ interface Notice {id:number; title:string; body:string; posted:string}
 })
 export class CommunityComponent implements OnInit {
   @Input() mode: 'directory'|'nets'|'notices'|'operator' = 'notices';
+  @Input() manager = false;
   @Input() credential = '';
   private http = inject(HttpClient);
   private url = '/api/gateway-cw/community/';
@@ -48,7 +49,7 @@ export class CommunityComponent implements OnInit {
     this.failed = false;
     this.loading = true;
     const error = () => { this.failed = true; this.loading = false; };
-    if (this.mode === 'operator') {
+    if (this.mode === 'operator' && this.manager) {
       this.http.get<Outbox>(this.url+'outbox', this.options).subscribe({
         next: data => this.outbox = data, error
       });
@@ -60,10 +61,14 @@ export class CommunityComponent implements OnInit {
     }
     if (this.mode === 'nets' || this.mode === 'operator') {
       this.http.get<Net[]>(this.url+'nets').subscribe({
-        next: rows => { this.nets = rows; this.net ??= rows[0]?.id; this.loading = false; }, error
+        next: rows => { if (rows[0]?.id !== this.nets[0]?.id) {
+          this.net = rows[0]?.id;
+          this.member = '';
+        }
+        this.nets = rows; this.loading = false; }, error
       });
     }
-    if (this.mode === 'notices' || this.mode === 'operator') {
+    if (this.mode === 'notices' || (this.mode === 'operator' && this.manager)) {
       this.http.get<Notice[]>(this.url+'notices').subscribe({
         next: rows => { this.notices = rows; this.loading = false; }, error
       });
@@ -85,10 +90,13 @@ export class CommunityComponent implements OnInit {
 
   attendance(present:boolean) {
     if (!this.net || !this.member.trim()) return;
+    const net = this.nets.find(n => n.id === this.net);
+    if (!net || !confirm((present ? 'Record ' : 'Remove ') + this.member.trim().toUpperCase() +
+        ' for net #' + net.id + ' · ' + net.frequency + ' MHz · ' + new Date(net.started).toUTCString() + '?')) return;
     this.submit(this.http.put<{number:string}>(this.url+'nets/'+this.net+'/attendance',
       {member:this.member.trim(), present}, this.options), result => {
         this.member = '';
-        return 'GCW #' + result.number + (present ? ' marked present.' : ' removed from attendance.');
+        return 'Net #' + net.id + ' · GCW #' + result.number + (present ? ' marked present.' : ' removed from attendance.');
       });
   }
 

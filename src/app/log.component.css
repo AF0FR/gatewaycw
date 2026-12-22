@@ -29,3 +29,7 @@ button {background:#142f30;color:white;padding:.45rem .9rem;border-radius:4px;fo
 button:disabled {opacity:.55;cursor:default}
 .link {background:none;color:#943413;text-decoration:underline;text-underline-offset:3px;padding:.3rem 0;font-size:.94rem}
 .timing {margin-top:.5rem;border-top:1px solid #142f3033;padding-top:.5rem;color:#943413}
+details {margin:1rem 0;padding:.75rem 0;border-block:1px solid #142f3033}
+summary {cursor:pointer;font-weight:700}
+a {text-decoration:underline}
+p {margin:.6rem 0}

@@ -11,3 +11,4 @@ input:not([type=checkbox]),select,textarea {display:block;background:white;width
 button {background:#142f30;color:white;padding:.6rem 1rem;margin:.25rem .5rem .25rem 0;border-radius:4px;cursor:pointer}
 button:disabled {opacity:.55}
 a {text-decoration:underline;text-underline-offset:4px}
+summary {font:bold 1.6rem Georgia;cursor:pointer;padding:1rem 0;border-top:1px solid #416461}

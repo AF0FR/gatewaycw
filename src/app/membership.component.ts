@@ -15,6 +15,7 @@ interface Member {
 interface Dashboard extends Member {
   listed: boolean;
   subscribed: boolean;
+  sync: boolean;
   attendance: {started:string; frequency:string}[];
 }
 
@@ -30,6 +31,7 @@ export class MembershipComponent {
   private endpoint = '/api/gateway-cw/membership';
   private fragment = inject(ActivatedRoute).snapshot.fragment ?? '';
   token = /^member=[A-Za-z0-9_-]{43}$/.test(this.fragment) ? this.fragment.slice(7) : '';
+  unsubscribeToken = /^unsubscribe=[A-Za-z0-9_-]{43}$/.test(this.fragment) ? this.fragment.slice(12) : '';
   recovering = false;
   name = '';
   callsign = '';
@@ -49,7 +51,7 @@ export class MembershipComponent {
 
   constructor() {
     const router = inject(Router);
-    if (this.token) {
+    if (this.token || this.unsubscribeToken) {
       void router.navigate([], { fragment: 'membership', replaceUrl: true });
     } else {
       this.load();
@@ -68,7 +70,7 @@ export class MembershipComponent {
 
   save(data: Dashboard) {
     this.busy = true;
-    this.http.put<Dashboard>(this.me, {listed:data.listed, subscribed:data.subscribed})
+    this.http.put<Dashboard>(this.me, {listed:data.listed, subscribed:data.subscribed, sync:data.sync})
       .pipe(finalize(() => this.busy = false)).subscribe({
         next: updated => { this.member = this.dashboard = updated; this.feedback = 'Preferences saved.'; },
         error: err => this.feedback = err.status === 401 ? 'Session expired. Sign in again.' : 'Preferences were not saved.'
@@ -88,6 +90,15 @@ export class MembershipComponent {
     });
   }
 
+  unsubscribe() {
+    this.busy = true;
+    this.http.post('/api/gateway-cw/community/unsubscribe', {token:this.unsubscribeToken})
+      .pipe(finalize(() => this.busy = false)).subscribe({
+        next: () => { this.unsubscribeToken = ''; this.feedback = 'Unsubscribed from announcements.'; },
+        error: () => this.feedback = 'Unable to unsubscribe. Please try again.'
+      });
+  }
+
   request() {
     if (this.busy) return;
     this.busy = true;
@@ -100,7 +111,7 @@ export class MembershipComponent {
             + ' The link expires in 30 minutes. Check your spam folder too.';
         },
         error: err => {
-          this.feedback = err.status === 429 ? 'Please wait at least five minutes before requesting another link.'
+          this.feedback = err.status === 429 ? 'Please wait five minutes before trying again. Hourly limits may also apply.'
             : err.status === 422 ? 'Check your email and name. Use a base call sign with letters and numbers or leave it blank.'
             : 'We couldn’t send the link. Please try again later.';
         }
@@ -129,5 +140,9 @@ export class MembershipComponent {
       });
   }
 
-  print() { window.print(); }
+  award = '';
+  print(award = '') {
+    this.award = award;
+    setTimeout(() => window.print());
+  }
 }

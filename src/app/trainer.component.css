@@ -21,3 +21,4 @@ span {font:bold 1.15rem monospace;color:#ffc38d}
 .key {touch-action:none;user-select:none;background:#f5c67e;border-radius:4rem;padding:1rem 2rem;box-shadow:0 5px #805224;color:#142f30}
 .key.down {transform:translateY(4px);box-shadow:none}
 @media(max-width:740px){.bench {grid-template-columns:100%}}
+.presets button {padding:.4rem;font-size:.85rem}

@@ -1,5 +1,7 @@
 # Gateway CW
 
+The homepage tells how poles along the King’s Trace gave Telegraph Road its name. It links the 1850 People’s Line to local history and distinguishes the documented 1853 Meramec cable from the uncertain original crossing. Map lines are illustrative. Keep archival links beside historical claims.
+
 Standalone Angular and Tailwind site with a Python FastAPI function and PostgreSQL. Both / and /gatewaycw serve the page. All application requests use the same origin under /api. AF0FR links and contact addresses are public page content. The map uses OpenStreetMap tiles.
 
 ## Local development
@@ -35,26 +37,30 @@ Verification emails send immediately. Confirmation triggers welcome and optional
 
 ## Operator setup
 
-Generate a separate GCW_OPERATOR_KEY with `openssl rand -hex 32` for each environment. Set it as a server environment variable and share privately with trusted net control operators. Without it, writes are disabled. Open /admin, enter the key and unlock the controls. The key stays in page memory until you lock or navigate away. Rotate the environment variable and redeploy to revoke shared access. Never reuse CRON_SECRET.
+Set GCW_ADMIN_EMAILS and GCW_OPERATOR_EMAILS to comma-separated email addresses in the server environment. Operators can publish and end nets and manage attendance. Administrators can also set launch dates and manage announcements and email. Each person must join and sign in at /members using their assigned address, then select Use my member account at /admin. Lock controls hides the controls. Sign out at /members to end the session. Operator actions are written to server logs with the member number.
 
-The homepage shows the planned weekly or monthly slot until an operator schedules a specific start or goes live. Calendar downloads cover a single occurrence. Recurring schedules use America/Chicago. Confirm launch dates before changing the planned labels.
+Leave GCW_OPERATOR_KEY blank on new deployments. Either email list disables legacy key access. When removing the last email, also remove any legacy key. Redeploy after environment changes.
+
+Dates start blank. Administrators can set a first Tuesday date for the monthly 80m roundtable and any Tuesday for the weekly 40m net in Regular net launch dates. Clear the respective field to pause it. Times stay at 7 PM and 7:30 PM Central. A one-off scheduled net takes priority in the status display. Calendar downloads cover a single occurrence.
+
+Membership link requests retain the five-minute delay per address. GCW_REQUESTS_PER_HOUR defaults to 40 per requesting network address as seen by the API. Verify that the hosting proxy preserves distinct client addresses before launch. Check /api/health after initializing the database. It reads the schedule columns and returns a status without credentials.
 
 Set GCW_SITE_URL in the build environment as well as the API. The build generates route metadata, robots.txt and sitemap.xml for that origin. Verify deep links to /nets, /events, /learn, /history, /archive, /members and /admin after deployment.
 
 ## Community features
 
-Run `python -m app.initialize` against each dedicated database before deploying this version, including an existing Phase 1 database. It adds the new tables and columns without resetting memberships. Previously completed nets cannot be reconstructed from Phase 1.
+Run `python -m app.initialize` against each dedicated database before deploying this version, including any existing Gateway CW database. It adds the new tables and columns without resetting memberships. Previously completed nets cannot be reconstructed from Phase 1.
 
 - **Members** — At /members, use the existing email link flow to sign in. Confirming the link starts a seven-day session in that browser. Sign out on shared devices. Members can print certificates, review check-ins and change email and directory preferences separately.
 - **Directory** — /directory searches only opted-in listings. Public fields are member number, name and call sign. Existing and new members start unlisted.
 - **Net history** — /nets lists completed nets, including automatic two-hour closures. Canceled future nets are discarded. Historical dispatches remain public. Keep private information out of dispatches.
 - **Awards** — At /admin, refresh completed nets, select the correct session and use NetLogger records to enter each verified call sign or GCW number. Repeat entries count once. Remove erroneous entries with the same identifier. Members earn dashboard badges at 1, 5 and 10 distinct nets. The public history shows aggregate member counts.
-- **Announcements** — Publish from /admin to the homepage. Email is optional and requires confirmation. Publishing queues current subscribers and starts a batch of up to ten. Refresh the queue and use Send next 10 for larger lists. The daily mail job also attempts one batch. Failed messages become eligible after 15 minutes and stop retrying after eight attempts. Unsubscribing or withdrawing a notice cancels queued deliveries. Sent messages cannot be recalled.
+- **Announcements** — Publish from /admin to the homepage. Email is optional and requires confirmation. Publishing queues current subscribers and starts a worker with a 45-second processing budget. Refresh the queue and use Process queue for larger lists. Each email includes an unsubscribe link. The daily mail job also attempts one batch. Failed messages become eligible after 15 minutes and stop retrying after eight attempts. Unsubscribing or withdrawing a notice cancels queued deliveries. Sent messages cannot be recalled.
 
 ## Education and history
 
 - **Practice** — /learn uses Web Audio for International Morse. Set character speed, effective Farnsworth speed and pitch. The copy drills score normalized letters, digits and word spaces using edit distance. Generated call signs and net exchanges are for listening practice only. Focus the straight key and hold Space, or hold the key on a touchscreen. The decoder uses character speed to distinguish dots, dashes and pauses.
-- **Daily dispatch** — The homepage links to a rotating set of 14 history-inspired practice messages. The first graded attempt each UTC day counts toward statistics. Replays are available. Scores and totals use browser local storage and do not affect member awards.
+- **Daily dispatch** — The homepage links to a rotating set of 14 history-inspired practice messages. The first graded attempt each UTC day counts toward statistics. Replays are available. By default scores use local storage. Members can opt in to sync future results in /members. Only aggregate progress and the latest daily result are saved to the account. Turning sync off preserves the previous account totals. Practice does not affect attendance awards.
 - **History and archive** — /history connects nine milestones to the original accounts and related Morse exercises. /archive includes zoom controls, Library of Congress links and a searchable research catalog. Source data lives in src/app/collection.ts.
 - **Special event** — /events includes a check-in simulation and a printable listening log. Enter UTC date and time manually. The log persists only in the current browser on this origin. Print it before clearing browser data. Official check-ins remain in NetLogger.
 
@@ -65,3 +71,8 @@ Run `npm run build` and `node --experimental-strip-types --test tests/*.test.mjs
 ```sh
 GCW_TEST_URL='postgresql://user:password@localhost/gcw_test' python -m unittest discover -s tests -v
 ```
+
+
+## Release checks
+
+GitHub Actions builds the frontend and tests the scheduler, Morse timing and FastAPI routes using an isolated PostgreSQL instance. Before promoting a database change, snapshot the target database, rehearse initialization on a separate branch and verify the API and member sign-in there. If a rollback is needed, restore the snapshot to a separate branch, check memberships and attendance, and switch the deployment database URL only after validation.

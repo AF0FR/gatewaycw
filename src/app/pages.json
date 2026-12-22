@@ -1,11 +1,46 @@
 {
-  "": ["From Wire to Wireless", "Explore St. Louis telegraph history, practice Morse code and join the Gateway CW amateur radio community."],
-  "nets": ["On the air", "Check live frequencies, planned 40m and 80m schedules, net control scripts and check-in instructions."],
-  "events": ["Special events", "Join the July 2027 Telegraph Road Special Event and the People's Line anniversary net."],
-  "history": ["Telegraph history", "Trace the wire from St. Louis to Nashville through historical maps, telegrams and eyewitness accounts."],
-  "learn": ["Learn Morse", "Try the daily Morse challenge, simulated net check-ins, straight key and adjustable Farnsworth playback."],
-  "archive": ["Community archive", "Zoom into telegraph tape, station maps and the St. Louis waterfront. Share historical records with Gateway CW."],
-  "directory": ["Member directory", "Search public Gateway CW listings by name, call sign or membership number."],
-  "members": ["Membership", "Join Gateway CW for free or retrieve your lifetime membership certificate."],
-  "admin": ["Net control", "Operator access for Gateway CW."]
+  "": [
+    "The wire that named Telegraph Road",
+    "Follow the King’s Trace south from St. Louis. Explore the 1850 telegraph line, the Meramec cable crossing and the maps behind Telegraph Road’s name."
+  ],
+  "nets": [
+    "On the air",
+    "Check live frequencies, planned 40m and 80m schedules, net control scripts and check-in instructions."
+  ],
+  "events": [
+    "Special events",
+    "Join the July 2027 Telegraph Road Special Event and the People's Line anniversary net."
+  ],
+  "history": [
+    "Telegraph history",
+    "Trace the wire from St. Louis to Nashville through historical maps, telegrams and eyewitness accounts."
+  ],
+  "learn": [
+    "Learn Morse",
+    "Try the daily Morse challenge, simulated net check-ins, straight key and adjustable Farnsworth playback."
+  ],
+  "archive": [
+    "Community archive",
+    "Zoom into telegraph tape, station maps and the St. Louis waterfront. Share historical records with Gateway CW."
+  ],
+  "directory": [
+    "Member directory",
+    "Search public Gateway CW listings by name, call sign or membership number."
+  ],
+  "members": [
+    "Membership",
+    "Join Gateway CW for free or retrieve your lifetime membership certificate."
+  ],
+  "admin": [
+    "Net control",
+    "Operator access for Gateway CW."
+  ],
+  "about": [
+    "Privacy and accessibility",
+    "How Gateway CW handles membership information, practice records and accessibility requests."
+  ],
+  "404": [
+    "Page not found",
+    "Return to the Telegraph Road story."
+  ]
 }

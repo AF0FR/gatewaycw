@@ -122,3 +122,56 @@ class CommunityTests(unittest.TestCase):
         with community.get_connection() as conn:
             conn.execute("update gcw_nets set ended=now() where frequency='3.55'")
         self.assertEqual(len(self.client.get(nets).json()), 2)
+
+    def test_operator_roles_and_schedule(self):
+        self.signup()
+        url = self.root + "/activity"
+        dates = {"weekly":"2027-03-16","monthly":"2027-04-06"}
+        session = {"Authorization":"Session"}
+        with patch.dict(os.environ, GCW_OPERATOR_EMAILS="member@example.org"):
+            self.assertEqual(self.client.post(url+"/authorize",headers=self.operator).status_code,401)
+            self.assertEqual(self.client.post(url+"/authorize",headers=session).headers["x-operator-role"],"operator")
+            self.assertEqual(self.client.put(url+"/schedule",headers=session,json=dates).status_code,403)
+            self.assertEqual(self.client.get(self.base+"/outbox",headers=session).status_code,403)
+            self.assertEqual(self.client.put(url,headers=session,json={"frequency":"7.055"}).status_code,200)
+        with patch.dict(os.environ, GCW_ADMIN_EMAILS="member@example.org"):
+            self.assertEqual(self.client.put(url+"/schedule", headers=session, json=dates).json()["schedule"],dates)
+            self.assertEqual(self.client.get(url).json()["schedule"],dates)
+            dates["monthly"]="2027-04-13"
+            self.assertEqual(self.client.put(url+"/schedule",headers=session,json=dates).status_code,422)
+            self.client.delete(self.base+"/me")
+            self.assertEqual(self.client.post(url+"/authorize",headers=session).status_code,401)
+
+    def test_unsubscribe(self):
+        self.signup()
+        me = self.base + "/me"
+        self.client.put(me, json={"listed":True, "subscribed":True})
+        self.client.post(self.base+"/notices", headers=self.operator,
+                         json={"title":"Update", "body":"Schedule", "email":True})
+        token = re.search(r"#unsubscribe=(\S+)",self.mail.call_args.args[0].get_content())[1]
+        self.client.post(self.base+"/unsubscribe",json={"token":token})
+        profile = self.client.get(me).json()
+        self.assertTrue(profile["listed"])
+        self.assertFalse(profile["subscribed"])
+
+    @patch.dict(os.environ, GCW_REQUESTS_PER_HOUR="1")
+    def test_request_limits(self):
+        url = self.root + "/membership/request"
+        self.assertEqual(self.client.post(url,json={"email":"one@example.org"}).status_code,202)
+        self.assertEqual(self.client.post(url,json={"email":"two@example.org"}).status_code,429)
+        with TestClient(app,client=("192.0.2.7",1234)) as other:
+            self.assertEqual(other.post(url,json={"email":"two@example.org"}).status_code,202)
+
+    def test_optional_progress(self):
+        self.signup()
+        url = self.base + "/practice"
+        attempt = dict(score=85, number=2, daily=True)
+        self.assertIsNone(self.client.get(url).json())
+        self.assertEqual(self.client.post(url,json=attempt).status_code,403)
+        self.client.put(self.base+"/me",json=dict(sync=True,listed=False,subscribed=False))
+        self.client.post(url,json=attempt)
+        self.client.post(url,json=attempt)
+        self.client.post(url,json=dict(attempt,daily=False,score=90))
+        progress = self.client.get(url).json()["progress"]
+        self.assertEqual((progress["attempts"],progress["total"],progress["best"]),(2,175,90))
+        self.assertEqual(self.client.post(url,json=dict(attempt,number=3)).status_code,403)

@@ -1,13 +1,14 @@
 import { CommunityComponent } from './community.component';
 import { Component, DestroyRef, inject, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { calendar, nextSlot } from './schedule';
+import { calendar, publishedSlot } from './schedule';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, finalize, merge, of, switchMap, timer } from 'rxjs';
 
 interface Activity {
+  schedule?: {weekly:string|null; monthly:string|null};
   starts_at?: string;
   frequency: string | null;
   message: string;
@@ -27,14 +28,38 @@ export class ActivityComponent {
   credential = '';
   get authorized() { return !!this.credential; }
   now = Date.now();
-  weekly = nextSlot(this.now);
-  monthly = nextSlot(this.now, true);
+  weekly = 0;
+  monthly = 0;
+  manager = false;
+  firstWeekly = '';
+  firstMonthly = '';
+  scheduleMessage = '';
+  private updateSlots() {
+    this.weekly = publishedSlot(this.now,this.current?.schedule?.weekly);
+    this.monthly = publishedSlot(this.now,this.current?.schedule?.monthly,true);
+  }
+  editDates() {
+    this.firstWeekly = this.current?.schedule?.weekly || '';
+    this.firstMonthly = this.current?.schedule?.monthly || '';
+    this.scheduleMessage = '';
+  }
+  publishDates() {
+    this.busy = true;
+    this.http.put<Activity>(this.url+'/schedule',
+      {weekly:this.firstWeekly || null, monthly:this.firstMonthly || null},
+      {headers:{Authorization:this.credential}})
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy = false))
+      .subscribe({
+        next: value => { this.updates.next(value); this.scheduleMessage = 'Schedule saved.'; },
+        error: e => this.scheduleMessage = e.status === 422 ? 'Choose a Tuesday for 40m and a first Tuesday for 80m.' : 'Unable to update the schedule.'
+      });
+  }
   calendar = calendar;
   get start() {
-    return this.current?.starts_at ? Date.parse(this.current.starts_at) : Math.min(this.weekly, this.monthly);
+    return this.current?.starts_at ? Date.parse(this.current.starts_at) : (this.weekly && this.monthly ? Math.min(this.weekly,this.monthly) : this.weekly || this.monthly);
   }
   get label() {
-    return this.current?.starts_at ? 'Scheduled net' : this.start === this.weekly ? 'Planned · 40m' : 'Planned · 80m';
+    return this.current?.starts_at ? 'Scheduled net' : this.start === this.weekly ? 'Next · 40m' : 'Next · 80m';
   }
   get countdown() {
     const seconds = Math.ceil((this.start - this.now) / 1000);
@@ -43,18 +68,23 @@ export class ActivityComponent {
     return Math.floor(seconds / 86400) + 'd ' + clock.map(n => String(n).padStart(2,'0')).join(':');
   }
 
-  unlock() {
-    const token = 'Bearer ' + this.key.trim();
+  unlock(session = false) {
+    const token = session ? 'Session' : 'Bearer ' + this.key.trim();
     this.key = this.feedback = '';
     this.busy = true;
-    this.http.post(this.url + '/authorize', null, {headers:{Authorization:token}})
+    this.http.post(this.url + '/authorize', null, {headers:{Authorization:token},observe:'response'})
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy = false))
       .subscribe({
-        next: () => this.credential = token,
-        error: err => this.feedback = err.status === 401 ? 'Invalid operator key.' : 'Operator access unavailable.'
+        next: response => {
+          this.manager = response.headers.get('X-Operator-Role') === 'admin';
+          this.credential = token;
+          this.editDates();
+        },
+        error: err => this.feedback = session ? 'Sign in with an authorized member account.' : err.status === 401 ? 'Invalid operator key.' : 'Operator access unavailable.'
       });
   }
   lock() {
+    this.manager = false;
     this.credential = '';
     this.cancel();
   }
@@ -83,8 +113,7 @@ export class ActivityComponent {
     timer(1000, 1000).pipe(takeUntilDestroyed()).subscribe(() => {
       const previous = this.now;
       this.now = Date.now();
-      if (this.weekly <= this.now) this.weekly = nextSlot(this.now);
-      if (this.monthly <= this.now) this.monthly = nextSlot(this.now, true);
+      if ((this.weekly && this.weekly <= this.now) || (this.monthly && this.monthly <= this.now)) this.updateSlots();
       if (this.current?.starts_at && previous < this.start && this.now >= this.start) this.refresh();
     });
     merge(timer(0, 30000), this.updates).pipe(
@@ -94,12 +123,13 @@ export class ActivityComponent {
       takeUntilDestroyed()
     ).subscribe(value => {
       this.unavailable = !value;
-      if (!value) { this.current = undefined; this.scheduled = ""; return; }
+      if (!value) { this.current = undefined; this.updateSlots(); this.scheduled = ""; return; }
       if (value.session !== this.current?.session) {
         this.revealed = false;
         this.cancel();
       }
       this.current = value;
+      this.updateSlots();
       this.scheduled = value.starts_at ? this.formatter.format(new Date(value.starts_at)) : '';
     });
   }

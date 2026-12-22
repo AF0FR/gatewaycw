@@ -2,10 +2,13 @@
   @if (authorized) {
     <button class="link" (click)="lock()">Lock controls</button>
   } @else {
+    <p><a href="/members">Sign in through Members</a> with your authorized email.</p>
+    <button (click)="unlock(true)" [disabled]="busy">Use my member account</button>
+    <details><summary>Legacy operator key</summary>
     <form (ngSubmit)="unlock()" ngNativeValidate>
       <label>Operator key<input type="password" name="key" required [(ngModel)]="key" autocomplete="current-password"></label>
       <button [disabled]="busy">Unlock controls</button>
-    </form>
+    </form></details>
   }
 }
 @if (configuring) {
@@ -59,12 +62,29 @@
     <button class="link" (click)="refresh()">Refresh</button>
   </div>
 }
-@if (!configuring && (scheduled || !current?.session)) {
+@if (!configuring && start && (scheduled || !current?.session)) {
   <div class="row timing">
     <b>{{label}}</b><span class="font-mono tabular-nums">{{countdown}}</span>
   </div>
   <div>{{start | date:'EEE, MMM d · h:mm a z'}} · {{start | date:'EEE HH:mm':'UTC'}} UTC</div>
-  @if (!current?.starts_at) { <div>Regular nets await a launch date.</div> }
+
   <button class="link" (click)="calendar(start, 'Gateway CW - ' + label)">Add to calendar ↓</button>
 }
-@if (authorized) { <gcw-community mode="operator" [credential]="credential" /> }
+@if (current && !start && !current.session && !configuring) {
+  <p>Regular nets are coming soon. Launch dates will appear here.</p>
+}
+@if (authorized) {
+  @if (manager) {
+    <details (toggle)="dates.open && editDates()" #dates>
+      <summary>Regular net launch dates</summary>
+      <p>All times are Central. Clear a date to pause that schedule.</p>
+      <form (ngSubmit)="publishDates()">
+        <label>40m · Tuesdays at 7 PM<input type="date" name="weekly" [(ngModel)]="firstWeekly"></label>
+        <label>80m · First Tuesdays at 7:30 PM<input type="date" name="monthly" [(ngModel)]="firstMonthly"></label>
+        <button [disabled]="busy || !current">Save schedule</button>
+      </form>
+      <p role="status">{{scheduleMessage}}</p>
+    </details>
+  }
+  <gcw-community mode="operator" [manager]="manager" [credential]="credential" />
+}

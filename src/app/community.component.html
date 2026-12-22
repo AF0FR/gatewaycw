@@ -27,12 +27,13 @@
     } @empty { <p>The first completed net will appear here.</p> }
   }
   @if (mode === 'operator') {
-    <h2>Member check-ins</h2>
+    <details open><summary>Member check-ins</summary>
     <button (click)="load()">Refresh completed nets</button>
     @if (nets.length) {
       <form ngNativeValidate (ngSubmit)="attendance(true)">
-        <label>Completed net
-          <select name="net" [(ngModel)]="net" required>
+        <p>Latest net · #{{nets[0].id}} · {{nets[0].frequency}} MHz</p>
+      <label>Completed net
+          <select [disabled]="busy" name="net" [(ngModel)]="net" required>
             @for (n of nets; track n.id) {
               <option [ngValue]="n.id">#{{n.id}} · {{n.started | date:'MMM d, y HH:mm':'UTC'}} UTC · {{n.frequency}} MHz · {{n.count}} recorded</option>
             }
@@ -45,7 +46,10 @@
         <button type="button" [disabled]="busy || !member" (click)="attendance(false)">Remove attendance</button>
       </form>
     } @else { <p>End a net to record participation.</p> }
+    </details>
     <p role="status">{{feedback}}</p>
+    @if (manager) {
+    <details><summary>Announcements and email</summary>
     <h2>Publish an announcement</h2>
     <form ngNativeValidate (ngSubmit)="publish()">
       <label>Headline<input name="title" required maxlength="100" [(ngModel)]="title"></label>
@@ -56,11 +60,13 @@
     @if (outbox; as q) {
       <h3>Announcement email</h3>
       <p>{{q.pending}} pending · {{q.ready}} ready now · {{q.failed}} failed after eight tries</p>
-      <button (click)="sendBatch()" [disabled]="busy || !q.ready">Send next 10</button>
+      <button (click)="sendBatch()" [disabled]="busy || !q.ready">Process queue</button>
       <button (click)="load()" [disabled]="busy">Refresh queue</button>
     }
+    </details>
+    }
   }
-  @if (mode === 'operator' || (mode === 'notices' && notices.length)) {
+  @if ((mode === 'operator' && manager) || (mode === 'notices' && notices.length)) {
     <h2>Announcements</h2>
     @for (notice of notices; track notice.id) {
       <article>

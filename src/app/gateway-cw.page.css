@@ -144,3 +144,28 @@ button.ical {background:transparent;color:#943413;text-decoration:underline;padd
 .records article {padding:1rem 0;border-top:1px solid #142f3044}
 .records a {display:block;font-weight:650;margin:.25rem 0}
 .records article div {font-size:.95rem}
+.hero h1 {font-size:clamp(3.5rem,5.9vw,5.7rem);text-wrap:balance}
+.hero em {display:block}
+.wire-dates {display:flex;background:#142f30;color:#fff4da;padding:1.3rem max(6vw,(100% - 1120px)/2)}
+.wire-dates a {flex:1;text-align:center;text-decoration:none;font-weight:600}
+.wire-dates a+a {border-left:1px solid #fff4da66}
+.wire-dates b {color:#ffc38d;font:italic bold 1.6rem Georgia;margin-right:.4rem}
+.wire-dates a:hover {color:#ffc38d;text-decoration:underline}
+.origin {align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:4vw}
+.origin h2,.feature h2 {font-size:clamp(2.2rem,3.7vw,3.6rem)}
+.origin a,#crossing a {font-weight:650}
+#crossing {background:#f5ecd8;gap:2rem}
+#crossing p {margin-top:0}
+.radio {background:#f5ecd8}
+.radio gcw-activity {background:#fffaf0;margin-bottom:1rem}
+:is(#trail,#line,#crossing) {scroll-margin-top:1.5rem}
+@media(max-width:900px) {
+  .hero h1 {font-size:clamp(2.65rem,10vw,4rem);margin:.8rem 0}
+  .hero p {font-size:1.06rem;line-height:1.5;margin-bottom:1rem}
+  .hero {gap:1.25rem;padding-block:1.5rem}
+  .hero .actions {font-size:.92rem;gap:.8rem}
+  .hero svg {max-width:265px}
+  .origin {grid-template-columns:100%;gap:2.5rem}
+  .wire-dates {font-size:.85rem;padding:1rem 3vw}
+  .wire-dates b {display:block;margin:0}
+}

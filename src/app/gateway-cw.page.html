@@ -11,17 +11,18 @@
 @if (page) { <h1 class="sr-only">{{heading}}</h1> }
 @switch (page) {
 @case ('') {
-  <section class="hero">
+  @if (homeNet.current?.session && !homeNet.scheduled) {
+    <div class="daily"><a routerLink="/nets">Live now · {{homeNet.current?.frequency}} MHz · Check in →</a></div>
+  }
+  <section class="hero" id="story">
     <div>
-      <small>Telegraph Road · Missouri</small>
-      <h1>From Wire<br>to <em>Wireless</em></h1>
-      <p>Follow the old telegraph line from St. Louis to the airwaves. Learn Morse, listen in or send your first check-in.</p>
+      <small>South St. Louis County · Missouri</small>
+      <h1>The wire that named <em>Telegraph Road</em></h1>
+      <p>Before the poles went up, travelers knew the road as the King’s Trace. After 1850, the telegraph wire along that old trail gave the road a new name.</p>
       <div class="actions">
-        <a class="button" routerLink="/members">Join Gateway CW free</a>
-        <a routerLink="/learn">Try Morse code →</a>
+        <a class="button" routerLink="/" fragment="crossing">Trace the wire ↓</a>
+        <a routerLink="/history">Explore the timeline →</a>
       </div>
-      <gcw-activity (practice)="loadDispatch($event)" />
-      <a class="schedule-link" routerLink="/nets">Schedule and check-in instructions →</a>
     </div>
     <svg viewBox="0 0 500 410" aria-hidden="true">
       <defs>
@@ -50,15 +51,61 @@
     </svg>
   </section>
 
+  <div class="wire-dates">
+    <a routerLink="/" fragment="trail"><b>1789</b> The trail</a>
+    <a routerLink="/" fragment="line"><b>1850</b> The wire</a>
+    <a routerLink="/" fragment="crossing"><b>1853</b> The cable</a>
+  </div>
+  <section class="feature origin">
+    <article id="trail">
+      <small>01 / The road before the wire</small>
+      <h2>South by ferry</h2>
+      <p>To travel from St. Louis toward Ste. Genevieve, you had to cross the Meramec. Gamache’s ferry carried travelers across about a mile upstream from the river’s mouth.</p>
+      <p>In 1789, an older Indigenous trail was marked out as the King’s Trace. The road led across the ferry to Kimmswick and points south. Decades later, crews set telegraph poles along the trail.</p>
+      <a href="https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2">Jefferson County history · page 2 ↗</a>
+    </article>
+    <article id="line">
+      <small>02 / The People’s Line</small>
+      <h2>News travels by wire</h2>
+      <p>On March 21, 1850, St. Louis and Cape Girardeau opened telegraph service. That stretch was the last northern link in Henry O’Reilly’s project to connect St. Louis to New Orleans.</p>
+      <p>On July 27, dispatches passed between the two cities over the completed People’s Line. The name Telegraph Road still marks the wire’s passage through south St. Louis County.</p>
+      <a [href]="lineSource">History of Saint Louis City and County ↗</a>
+    </article>
+  </section>
+  <section id="crossing" class="feature">
+    <div><small>03 / The Meramec crossing</small>
+      <h2>Where did the wire cross?</h2>
+    </div>
+    <div>
+      <p>An 1855 manual records 1,600 feet of underwater cable laid in 1853 where the Meramec meets the Mississippi. How did the wire cross three years earlier? The manual leaves that question open.</p>
+      <a [href]="cableSource">Read the cable inventory · page 50 ↗</a>
+    </div>
+    @defer (on viewport) {
+      <gcw-route-map />
+    } @placeholder {
+      <div class="col-span-full min-h-[340px]">Loading the route map…</div>
+    }
+  </section>
+  <section class="feature artifact">
+    <a routerLink="/archive"><img loading="lazy" src="assets/gatewaycw/barr-1853.jpg" alt="Charles Barr’s 1853 map of telegraph stations"></a>
+    <div><small>04 / From the archive</small><h2>Help locate the poles</h2>
+      <p>Charles Barr’s 1853 map shows stations across the network. To locate individual poles along Telegraph Road in Oakville, we need local evidence. Do you have a dated photograph, survey or deed?</p>
+      <div class="actions"><a routerLink="/archive">Inspect the map →</a><a routerLink="/archive" fragment="archive">Share a lead →</a></div>
+    </div>
+  </section>
+  <section class="feature radio">
+    <div><small>Gateway CW · Amateur radio</small><h2>From wire to wireless</h2>
+      <p>Today we tell the story of Telegraph Road over the air. Hear the rhythm of International Morse or join a Gateway CW net.</p>
+      @if (stats?.members) { <p><b>{{stats?.members}}</b> members · <b>{{stats?.nets}}</b> completed nets</p> }
+      <div class="actions"><a class="button" routerLink="/learn" [state]="{dispatch:'TELEGRAPH ROAD'}">Hear Telegraph Road →</a><a routerLink="/members">Join free →</a></div>
+    </div>
+    <div><gcw-activity #homeNet (practice)="loadDispatch($event)" /><a class="schedule-link" routerLink="/nets">Schedule and check-in instructions →</a></div>
+  </section>
   <div class="daily"><a routerLink="/learn" [state]="{daily:true}">Daily dispatch · Copy today’s Morse challenge →</a></div>
   <gcw-community class="bulletins" />
   <section class="feature">
     <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
     <div><p>Copy historical dispatches on 80, 40 and 20 meters. Return July 27 for the anniversary of the People’s Line.</p><a routerLink="/events">Explore the event →</a></div>
-  </section>
-  <section class="feature">
-    <a routerLink="/history"><img loading="lazy" src="assets/gatewaycw/barr-1853.jpg" alt="Charles Barr’s 1853 telegraph map"></a>
-    <div><small>Field notes · 1853</small><h2>Follow the wire</h2><p>What did it take to send a message across the Meramec? Trace the route on the map and explore the original records.</p><a routerLink="/history">Read the history →</a></div>
   </section>
 }
 @case ('nets') {
@@ -66,14 +113,16 @@
     <div>
       <small>01 / On the air</small>
       <h2>Gateway CW schedule</h2>
-      <gcw-activity (practice)="loadDispatch($event)"></gcw-activity>
-      <p>Both regular nets are planned. Start dates and frequencies will be announced here.</p>
+      <gcw-activity #status (practice)="loadDispatch($event)"></gcw-activity>
+
     </div>
     <article class="regular-net">
       <h3><span>40m</span> Gateway CW Net</h3>
       <p class="schedule">Every Tuesday · 7 PM Central</p>
+      @if (status.weekly; as weekly) {
       <div>{{weekly | date:'EEE, MMM d · h:mm a z'}}<br>{{weekly | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
-      <button class="ical" (click)="calendar(weekly, 'Planned 40m Gateway CW')">Add to calendar ↓</button>
+      <button class="ical" (click)="calendar(weekly, '40m Gateway CW')">Add to calendar ↓</button>
+      } @else { <p>{{status.unavailable ? 'Schedule unavailable' : 'Launch date to be announced'}}</p> }
       <details>
         <summary>25–30 minutes · Format and opening script</summary>
         <p>After check-ins, net control sends <b>The Weekly Telegraph</b>, a short message from telegraph history. One week you might copy a dispatch about the opening of the St. Louis–New Orleans line. Another might take you inside a railroad telegraph office.</p>
@@ -84,8 +133,10 @@
     <article class="regular-net">
       <h3><span>80m</span> Telegraph Road Roundtable</h3>
       <p class="schedule">First Tuesday of each month · 7:30 PM Central</p>
+      @if (status.monthly; as monthly) {
       <div>{{monthly | date:'EEE, MMM d · h:mm a z'}}<br>{{monthly | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
-      <button class="ical" (click)="calendar(monthly, 'Planned 80m Roundtable')">Add to calendar ↓</button>
+      <button class="ical" (click)="calendar(monthly, '80m Roundtable')">Add to calendar ↓</button>
+      } @else { <p>{{status.unavailable ? 'Schedule unavailable' : 'Launch date to be announced'}}</p> }
       <details>
         <summary>Open-ended · Format and opening script</summary>
         <p>Settle in for a conversation about telegraph history, equipment and life on the air. Tell us about a key you restored, a landmark along Telegraph Road or the operator who helped you learn CW.</p>
@@ -132,7 +183,7 @@
 }
 @case ('history') {
   <section class="timeline">
-    <div><small>Interactive timeline · 1776–2027</small><h2>From ferry to radio</h2></div>
+    <div><small>Interactive timeline · 1776–2027</small><h2>Telegraph Road through time</h2></div>
     <div class="choices">
       @for (item of milestones; track item.year) {
         <button (click)="selected=item" [attr.aria-pressed]="selected===item">{{item.year}}</button>
@@ -291,6 +342,25 @@
 @case ('members') {
   <gcw-membership id="membership"></gcw-membership>
 }
+@case ('about') {
+  <section class="origin">
+    <article>
+      <h2>Privacy</h2>
+      <p>Gateway CW stores your member number, name, email, optional call sign, preferences and recorded check-ins. Listing your name, number and call sign is optional. Change your directory and email preferences in <a routerLink="/members">Members</a>.</p>
+      <p>Sign-in uses a seven-day session cookie. We temporarily retain a digest of the requesting network address for rate limits. Operator actions are logged with the member number.</p>
+      <p>The listening log and local Morse scores stay in this browser. If you enable sync, we store score totals, best score and latest daily result with your membership. We do not upload your practice text.</p>
+      <p>The interactive map loads tiles from OpenStreetMap. Your browser connects to the tile service when the map loads.</p>
+    </article>
+    <article>
+      <h2>Accessibility</h2>
+      <p>Use the place buttons below the map to explore the crossing and read source notes. The Morse player shows text as dots and dashes. To send with the keyboard, focus the straight key and hold Space.</p>
+      <p>For a record correction, deletion request or accessibility issue, <a href="mailto:af0fr.radio@gmail.com">contact AF0FR</a>. Please include the page and what you were trying to do.</p>
+    </article>
+  </section>
+}
+@case ('404') {
+  <section><div><small>404</small><h2>Page not found</h2><p><a routerLink="/">Return to Telegraph Road →</a></p></div></section>
+}
 @case ('admin') {
   <section id="net"><h2>Net control</h2>
     <gcw-activity [admin]="true" (practice)="loadDispatch($event)" />
@@ -300,4 +370,4 @@
 }
 }
 </main>
-<footer><a routerLink="/">Gateway CW</a><a routerLink="/directory">Member directory</a><a routerLink="/admin">Net control</a><a href="https://af0fr.com/">AF0FR ↗</a></footer>
+<footer><a routerLink="/">Gateway CW</a><a routerLink="/history">Wire history</a><a routerLink="/archive" fragment="archive">Contact</a><a routerLink="/directory">Member directory</a><a routerLink="/about">Privacy and accessibility</a><a routerLink="/admin">Net control</a><a href="https://af0fr.com/">AF0FR ↗</a></footer>

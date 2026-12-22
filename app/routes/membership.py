@@ -3,11 +3,12 @@ import logging
 import os
 import re
 import secrets
+import time
 from email.headerregistry import Address
 from email.message import EmailMessage
 from html import escape
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
 from app.config import SMTP_FROM_EMAIL, SMTP_NOTIFICATION_EMAIL
@@ -42,6 +43,9 @@ def initialize():
                 digest bytea unique, requested timestamptz not null default now()
             );
             alter table gcw_requests add column if not exists announcements boolean not null default false;
+            create table if not exists gcw_request_limits (
+                source bytea primary key, started timestamptz not null default now(), hits integer not null
+            );
             create table if not exists gcw_mail (
                 number bigint references gcw_members(number),
                 kind text check (kind in ('welcome','admin')),
@@ -111,17 +115,23 @@ def send(to, subject, text, html=None):
 
 
 @router.post("/request", status_code=202)
-def request_link(data: Signup):
+def request_link(data: Signup, request: Request = None):
     if os.getenv("VERCEL") and not os.getenv("GCW_SITE_URL"):
         raise HTTPException(503, "Site URL not configured")
     announcements = bool(data.name) and data.announcements
     token = secrets.token_urlsafe(32)
     with get_connection() as conn:
-        # Serialize the short rate-limit check across API workers.
-        conn.execute("select pg_advisory_xact_lock(7144001)")
+        host = request.client.host if request and request.client else "local"
+        # A shared counter for the whole site would block unrelated visitors.
+        conn.execute("delete from gcw_request_limits where started<=now()-interval '1 hour'")
+        counter = conn.execute("""
+            insert into gcw_request_limits(source,hits) values (%s,1)
+            on conflict(source) do update set hits=gcw_request_limits.hits+1
+            where gcw_request_limits.hits<%s returning hits
+        """, (digest(host), int(os.getenv("GCW_REQUESTS_PER_HOUR") or "40"))).fetchone()
+        if not counter:
+            raise HTTPException(429, "Hourly request limit reached")
         conn.execute("delete from gcw_requests where requested < now() - interval '1 day'")
-        if conn.execute("select count(*) from gcw_requests where requested > now() - interval '1 hour'").fetchone()[0] >= 40:
-            raise HTTPException(429, "Try again later")
         row = conn.execute("""
             insert into gcw_requests(email,name,callsign,digest,announcements) values (%s,%s,%s,%s,%s)
             on conflict(email) do update set requested=now(), name=excluded.name,
@@ -210,8 +220,9 @@ def send_member_mail(number, kind, email, name, call, joined):
     send(email, f"Welcome to Gateway CW — {label}", text, html)
 
 
-def flush_mail():
-    for _ in range(10):
+def flush_mail(seconds=45):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
         with get_connection() as conn:
             row = conn.execute("""
                 select q.number,kind,email,name,callsign,joined from gcw_mail q

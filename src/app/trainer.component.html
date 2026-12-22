@@ -33,7 +33,7 @@
         <form (ngSubmit)="check()">
           <label>Your copy<input name="copy" autocomplete="off" maxlength="120" [disabled]="result!==undefined" [(ngModel)]="copy"></label>
           @if (result === undefined) {
-            <button [disabled]="!heard || !clean(copy)">Check answer</button>
+            <button [disabled]="syncing || !heard || !clean(copy)">Check answer</button>
           } @else {
             <p role="status"><b>{{result}}% accuracy</b> · {{answer}}</p>
             <output>{{encode(answer)}}</output>
@@ -51,6 +51,11 @@
   </article>
   <aside>
     <h3>Key settings</h3>
+    <div class="row presets">
+      @for (preset of presets; track preset.name) {
+        <button [disabled]="playing || pressing" (click)="speed=preset.speed; spacing=preset.spacing">{{preset.name}}</button>
+      }
+    </div>
     <label>Character speed · {{speed}} WPM
       <input type="range" min="5" max="35" [(ngModel)]="speed" (ngModelChange)="spacing = spacing > speed ? speed : spacing" [disabled]="playing || pressing">
     </label>
@@ -61,8 +66,9 @@
       <p>Lower the second speed to stretch the gaps between letters and words.</p>
     }
     <label>Pitch · {{pitch}} Hz<input type="range" min="350" max="950" step="25" [(ngModel)]="pitch" [disabled]="playing || pressing"></label>
+    <label>Volume · {{volume}}%<input type="range" min="0" max="100" [(ngModel)]="volume" [disabled]="playing || pressing"></label>
     <hr>
-    <p>On this device · {{progress.attempts}} scored<br>Average {{progress.attempts ? (progress.total/progress.attempts).toFixed(0) : 0}}% · Best {{progress.best}}%</p>
+    <p>{{account ? 'Member progress' : 'On this device'}} · {{progress.attempts}} scored<br>Average {{progress.attempts ? (progress.total/progress.attempts).toFixed(0) : 0}}% · Best {{progress.best}}%</p>
   </aside>
 </div>
 @if (mode === 'Player') {

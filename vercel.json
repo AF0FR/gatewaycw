@@ -49,6 +49,10 @@
     {
       "source": "/directory",
       "destination": "/directory.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
     }
   ],
   "crons": [

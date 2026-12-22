@@ -15,6 +15,12 @@ export function nextSlot(now: number, monthly = false) {
   }
 }
 
+// A published launch date is a Central calendar date, not a UTC instant.
+export function publishedSlot(now:number, launch?:string|null, monthly=false) {
+  if (!launch) return 0;
+  return nextSlot(Math.max(now, Date.parse(launch + 'T12:00:00Z')), monthly);
+}
+
 export function calendar(start: number, name: string) {
   const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const data = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gateway CW//Nets//EN',

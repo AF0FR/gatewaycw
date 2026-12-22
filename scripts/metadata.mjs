@@ -7,7 +7,7 @@ if (process.env.VERCEL_ENV === "production" && !process.env.GCW_SITE_URL) throw 
 const origin = new URL(process.env.GCW_SITE_URL || 'http://localhost:4200').origin;
 const url = path => origin + '/' + path;
 const write = (file, text) => writeFileSync(directory + file, text);
-const publicPages = Object.keys(pages).filter(path => path !== 'admin');
+const publicPages = Object.keys(pages).filter(path => !['admin','404'].includes(path));
 for (const [path, [label, description]] of Object.entries(pages)) {
   const title = label + ' | Gateway CW';
   const tags = [
@@ -20,7 +20,7 @@ for (const [path, [label, description]] of Object.entries(pages)) {
     '<meta property="og:url" content="' + url(path) + '">',
     '<link rel="canonical" href="' + url(path) + '">'
   ];
-  if (path === 'admin') tags.push('<meta name="robots" content="noindex">');
+  if (['admin','404'].includes(path)) tags.push('<meta name="robots" content="noindex">');
   if (path === 'events') {
     const event = {
       '@context':'https://schema.org', '@type':'Event', name:'Telegraph Road Special Event',

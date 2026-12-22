@@ -1,3 +1,4 @@
+import {HttpClient} from '@angular/common/http';
 import {Component, HostListener, OnDestroy, NgZone, inject} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {accuracy, clean, daily, encode, letters, notes, randomCall} from './morse';
@@ -21,6 +22,16 @@ export class TrainerComponent implements OnDestroy {
   speed = 15;
   spacing = 12;
   pitch = 600;
+  volume = 50;
+  account?: number;
+  syncing = false;
+  private http = inject(HttpClient);
+  private endpoint = '/api/gateway-cw/community/practice';
+  presets = [
+    {name:'Beginner',speed:15,spacing:6},
+    {name:'Intermediate',speed:18,spacing:12},
+    {name:'Advanced',speed:25,spacing:25}
+  ];
   playing = false;
   error = '';
   copy = '';
@@ -48,6 +59,12 @@ export class TrainerComponent implements OnDestroy {
   constructor() {
     try { this.progress = JSON.parse(localStorage.getItem(this.storage) || 'null') ?? empty(); }
     catch { this.error = 'Progress is available for this visit only.'; }
+    this.http.get<{number:number;progress:ReturnType<typeof empty>}|null>(this.endpoint).subscribe({
+      next: data => {
+        if (data?.progress) { this.account = data.number; this.progress = data.progress; }
+      },
+      error: () => this.error = 'Practice sync unavailable. Scores stay on this device.'
+    });
     if (history.state?.net) this.choose('Net practice');
     if (history.state?.daily) this.choose('Daily dispatch');
   }
@@ -71,13 +88,23 @@ export class TrainerComponent implements OnDestroy {
   }
 
   check() {
-    if (!this.heard || this.result !== undefined || !clean(this.copy)) return;
+    if (this.syncing || !this.heard || this.result !== undefined || !clean(this.copy)) return;
     if (this.mode === 'Daily dispatch' && this.today.date !== daily(Date.now()).date) {
       this.choose('Daily dispatch');
       this.error = 'A new UTC day has started. Play today’s dispatch.';
       return;
     }
     this.result = accuracy(this.answer,this.copy);
+    if (this.account) {
+      this.syncing = true;
+      this.http.post<ReturnType<typeof empty>>(this.endpoint, {
+        number:this.account, score:this.result, daily:this.mode === 'Daily dispatch'
+      }).subscribe({
+        next: data => { this.progress = data; this.syncing = false; },
+        error: () => { this.error = 'Score could not be saved. Check your sign-in and connection.'; this.syncing = false; }
+      });
+      return;
+    }
     const p = this.progress;
     if (this.mode === 'Daily dispatch') {
       if (p.day === this.today.date) return;
@@ -118,8 +145,8 @@ export class TrainerComponent implements OnDestroy {
       for (const note of sequence) {
         const start = base + note.start;
         finish = base + note.end;
-        gain.gain.setValueAtTime(0,start).linearRampToValueAtTime(.14,start+.004)
-          .setValueAtTime(.14,finish-.004).linearRampToValueAtTime(0,finish);
+        gain.gain.setValueAtTime(0,start).linearRampToValueAtTime(.0028*this.volume,start+.004)
+          .setValueAtTime(.0028*this.volume,finish-.004).linearRampToValueAtTime(0,finish);
       }
       tone.onended = () => {
         if (ctx === this.audio) this.zone.run(() => { this.heard = true; this.stop(); });
@@ -151,7 +178,7 @@ export class TrainerComponent implements OnDestroy {
       void ctx.resume();
       const tone = this.keyTone = ctx.createOscillator(), gain = ctx.createGain();
       tone.frequency.value = this.pitch;
-      gain.gain.value = .12;
+      gain.gain.value = .0024*this.volume;
       tone.connect(gain).connect(ctx.destination);
       tone.start();
       clearTimeout(this.decodeTimer);

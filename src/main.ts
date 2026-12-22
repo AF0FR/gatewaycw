@@ -18,7 +18,7 @@ bootstrapApplication(App, {
     provideRouter([
       ...Object.keys(pages).map(path => ({ path, component: GatewayCwPage })),
       { path: 'gatewaycw', component: GatewayCwPage },
-      { path: '**', redirectTo: '' }
+      { path: '**', redirectTo: '404' }
     ], withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }))
   ]
 }).catch(console.error);

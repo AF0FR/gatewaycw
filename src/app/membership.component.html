@@ -4,13 +4,17 @@
     <a routerLink="/directory">Search the member directory →</a>
     @if (member) { <button class="switch" [disabled]="busy" (click)="logout()">Sign out</button> }
   </div>
-  @if (checking) { <p>Loading your dashboard…</p> }
+  @if (unsubscribeToken) {
+    <p>Stop receiving Gateway CW announcements. Your membership will remain active.</p>
+    <button [disabled]="busy" (click)="unsubscribe()">Unsubscribe</button>
+  } @else if (checking) { <p>Loading your dashboard…</p> }
   @else if (member) {
     @if (dashboard; as d) {
       <div class="dashboard">
         <h3>{{d.name}} · GCW #{{d.number}}</h3>
         <label class="opt-in"><input type="checkbox" [(ngModel)]="d.listed" [disabled]="busy"> List my name, call sign and GCW number in the public directory.</label>
         <label class="opt-in"><input type="checkbox" [(ngModel)]="d.subscribed" [disabled]="busy"> Send me net and event announcements by email.</label>
+        <label class="opt-in"><input type="checkbox" [(ngModel)]="d.sync" [disabled]="busy"> Sync future Morse scores across devices. Existing local practice stays on this device.</label>
         <button [disabled]="busy" (click)="save(d)">Save preferences</button>
         <p role="status">{{feedback}}</p>
         <h3>Participation awards</h3>
@@ -19,6 +23,7 @@
           @for (award of awards; track award.count) {
             <div [class.earned]="d.attendance.length >= award.count">
               <strong>{{award.count}}</strong>{{award.name}}
+              @if (d.attendance.length >= award.count) { <button class="award" (click)="print(award.name)">Print award</button> }
               <small>{{d.attendance.length >= award.count ? '✓ Earned' : (award.count - d.attendance.length) + ' to go'}}</small>
             </div>
           }
@@ -35,7 +40,8 @@
       <img src="assets/gatewaycw/emblem.svg" alt="" width="88" height="88" class="mx-auto mb-4">
       <strong>Gateway CW</strong>
       <em>From Wire to Wireless</em>
-      <p>Certificate of lifetime membership</p>
+      <p [class.no-print]="award">Certificate of lifetime membership</p>
+      @if (award) { <p class="print-only">Participation award · {{award}}</p> }
       <strong>{{ member.name }}</strong>
       @if (member.callsign) { <b>{{ member.callsign }}</b> }
       <p>GCW #{{ member.number }} · Member since {{ member.joined }}</p>
@@ -46,6 +52,10 @@
     <p>Confirm your email to view your lifetime membership number and certificate. If you’re already a member, your number stays the same.</p>
     <button [disabled]="busy" (click)="confirm()">Confirm and view membership</button>
   } @else {
+    <div class="modes">
+      <button [attr.aria-pressed]="!recovering" [disabled]="busy" (click)="recovering=false; feedback=''">Join free</button>
+      <button [attr.aria-pressed]="recovering" [disabled]="busy" (click)="recovering=true; feedback=''">Member sign-in</button>
+    </div>
     @if (recovering) {
       <p>Enter the email you joined with. Your access link opens your original member number and printable certificate.</p>
     } @else {
@@ -78,9 +88,7 @@
         </div>
       }
       <button [disabled]="busy">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
-      <button class="switch" type="button" [disabled]="busy" (click)="recovering = !recovering; feedback = ''">
-        {{ recovering ? 'Join Gateway CW' : 'Already a member? Sign in or retrieve your certificate' }}
-      </button>
+
     </form>
   }
   @if (!dashboard) { <p role="status">{{ feedback }}</p> }

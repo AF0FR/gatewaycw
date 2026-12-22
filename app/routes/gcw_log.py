@@ -1,11 +1,11 @@
 ﻿"""Public Gateway CW net status. Contact logging stays in NetLogger."""
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import Depends, APIRouter, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FutureDatetime, field_validator
 from typing import Annotated
 
-from app.operator_auth import require_operator
+from app.operator_auth import require_admin, require_operator
 from app.db import get_connection
 
 router = APIRouter(prefix="/gateway-cw/activity", tags=["Gateway CW"])
@@ -20,6 +20,8 @@ def initialize():
                 expires timestamptz,
                 message text not null default ''
             );
+            alter table gcw_activity add column if not exists weekly date;
+            alter table gcw_activity add column if not exists monthly date;
             alter table gcw_activity add column if not exists frequency text;
             alter table gcw_activity add column if not exists starts_at timestamptz;
             create table if not exists gcw_nets (
@@ -53,12 +55,16 @@ class EndNet(BaseModel):
 
 def current(conn):
     row = conn.execute("""
-        select frequency, message, expires, case when starts_at > now() then starts_at end
+        select frequency, message, expires, case when starts_at > now() then starts_at end,
+               weekly, monthly, expires>now() and frequency is not null
         from gcw_activity
-        where expires > now() and frequency is not null
     """).fetchone()
-    frequency, message, session, pending = row or (None, "", None, None)
+    frequency, message, session, pending, weekly, monthly, live = row or (None, "", None, None, None, None, False)
+    if not live:
+        frequency, message, session, pending = None, "", None, None
     status = {"frequency": frequency, "message": message, "session": session}
+    if weekly or monthly:
+        status["schedule"] = {"weekly": weekly, "monthly": monthly}
     if pending:
         status.update(starts_at=pending, message="")
     return status
@@ -71,9 +77,28 @@ def read_activity(response: Response):
         return current(conn)
 
 
-@router.post("/authorize", dependencies=[Depends(require_operator)], status_code=204)
-def authorize():
-    pass
+@router.post("/authorize", status_code=204)
+def authorize(response: Response, role: str = Depends(require_operator)):
+    response.headers["X-Operator-Role"] = role
+
+
+class Schedule(BaseModel):
+    weekly: date | None
+    monthly: date | None
+
+    @field_validator("weekly", "monthly")
+    @classmethod
+    def tuesday(cls, value, info):
+        if value and (value.weekday() != 1 or (info.field_name == "monthly" and value.day > 7)):
+            raise ValueError("Choose a Tuesday for 40m and a first Tuesday for 80m")
+        return value
+
+
+@router.put("/schedule", dependencies=[Depends(require_admin)])
+def schedule(data: Schedule):
+    with get_connection() as conn:
+        conn.execute("update gcw_activity set weekly=%s, monthly=%s", (data.weekly, data.monthly))
+        return current(conn)
 
 
 @router.put("", dependencies=[Depends(require_operator)])

@@ -31,3 +31,9 @@ a {text-decoration:underline;text-underline-offset:4px}
 details {margin:1.25rem 0}
 summary {cursor:pointer;font-weight:600}
 @media print {.dashboard,.account {display:none}}
+.modes {display:flex;gap:.5rem;flex-wrap:wrap}
+.modes button {flex:auto;border:1px solid #142f30}
+.modes button[aria-pressed=false] {background:transparent;color:#142f30}
+.award {margin:.5rem auto;padding:.4rem;color:#142f30;background:#ffdeb1;font:.95rem system-ui}
+.print-only {display:none}
+@media print {.print-only {display:block}.no-print {display:none}}

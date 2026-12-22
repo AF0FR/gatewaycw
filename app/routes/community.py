@@ -1,17 +1,30 @@
+import time
+import logging
+import secrets
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db import get_connection
-from app.operator_auth import require_operator
+from app.operator_auth import require_admin, require_operator
 from app.routes import membership
 
 router = APIRouter(prefix="/gateway-cw/community", tags=["Community"])
 operators = [Depends(require_operator)]
+admins = [Depends(require_admin)]
 
 
 def initialize():
     with get_connection() as conn:
         conn.execute("""
+            alter table gcw_members add column if not exists sync_practice boolean not null default false;
+            create table if not exists gcw_scores (
+                number bigint primary key references gcw_members on delete cascade,
+                attempts bigint not null default 0, total bigint not null default 0,
+                best integer not null default 0, day date, score integer not null default 0
+            );
+            create table if not exists gcw_unsubscribe (
+                token text primary key, email text unique references gateway_cw_interest on delete cascade
+            );
             create table if not exists gcw_attendance (
                 net bigint references gcw_nets on delete cascade,
                 number bigint references gcw_members on delete cascade,
@@ -40,15 +53,15 @@ def member_number(conn, request):
 
 
 def profile(conn, number):
-    name, call, joined, listed, subscribed = conn.execute("""
-        select name,callsign,joined,listed,exists(select 1 from gateway_cw_interest i where i.email=m.email)
+    name, call, joined, listed, sync, subscribed = conn.execute("""
+        select name,callsign,joined,listed,sync_practice,exists(select 1 from gateway_cw_interest i where i.email=m.email)
         from gcw_members m where number=%s
     """, (number,)).fetchone()
     attendance = conn.execute("""
         select started,frequency from gcw_nets n join gcw_attendance a on n.id=a.net
         where a.number=%s and ended<=now() order by started desc
     """, (number,)).fetchall()
-    return dict(number=f"{number:04d}", name=name, callsign=call, joined=joined, listed=listed,
+    return dict(number=f"{number:04d}", name=name, callsign=call, joined=joined, listed=listed, sync=sync,
                 subscribed=subscribed, attendance=[dict(started=t, frequency=f) for t, f in attendance])
 
 
@@ -61,14 +74,15 @@ def dashboard(request: Request):
 class Preferences(BaseModel):
     listed: bool
     subscribed: bool
+    sync: bool | None = None
 
 
 @router.put("/me")
 def preferences(data: Preferences, request: Request):
     with get_connection() as conn:
         number = member_number(conn, request)
-        email = conn.execute("update gcw_members set listed=%s where number=%s returning email",
-                             (data.listed, number)).fetchone()[0]
+        email = conn.execute("update gcw_members set listed=%s, sync_practice=coalesce(%s,sync_practice) where number=%s returning email",
+                             (data.listed, data.sync, number)).fetchone()[0]
         if data.subscribed:
             conn.execute("insert into gateway_cw_interest values (%s) on conflict do nothing", (email,))
         else:
@@ -138,7 +152,7 @@ class Notice(BaseModel):
     email: bool = False
 
 
-@router.post("/notices", dependencies=operators)
+@router.post("/notices", dependencies=admins)
 def publish(data: Notice, background: BackgroundTasks):
     with get_connection() as conn:
         notice = conn.execute("insert into gcw_notices(title,body) values (%s,%s) returning id",
@@ -151,13 +165,13 @@ def publish(data: Notice, background: BackgroundTasks):
     return {"queued": queued}
 
 
-@router.delete("/notices/{notice}", dependencies=operators)
+@router.delete("/notices/{notice}", dependencies=admins)
 def withdraw(notice: int):
     with get_connection() as conn:
         conn.execute("delete from gcw_notices where id=%s", (notice,))
 
 
-@router.get("/outbox", dependencies=operators)
+@router.get("/outbox", dependencies=admins)
 def outbox():
     with get_connection() as conn:
         pending, ready, failed = conn.execute("""
@@ -169,14 +183,23 @@ def outbox():
         return dict(pending=pending, ready=ready, failed=failed)
 
 
-@router.post("/outbox", dependencies=operators)
+@router.post("/outbox", dependencies=admins)
 def send_batch():
     flush_notices()
     return outbox()
 
 
-def flush_notices():
-    for _ in range(10):
+@router.post("/unsubscribe")
+def unsubscribe(data: membership.Confirmation):
+    with get_connection() as conn:
+        conn.execute("""
+            delete from gateway_cw_interest where email=(select email from gcw_unsubscribe where token=%s)
+        """, (data.token,))
+
+
+def flush_notices(seconds=45):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
         with get_connection() as conn:
             row = conn.execute("""
                 select notice,email,title,body from gcw_deliveries d join gcw_notices n on n.id=d.notice
@@ -185,11 +208,65 @@ def flush_notices():
             if not row:
                 return
             notice, email, title, body = row
+            token = conn.execute("""
+                insert into gcw_unsubscribe(email,token) values (%s,%s)
+                on conflict(email) do update set email=excluded.email returning token
+            """, (email, secrets.token_urlsafe(32))).fetchone()[0]
             try:
                 membership.send(email, "Gateway CW · " + title,
-                                f"{body}\n\nManage your subscription at {membership.SITE}/members")
+                                f"{body}\n\nUnsubscribe from announcements\n{membership.SITE}/members#unsubscribe={token}")
             except (OSError, ValueError, membership.EmailConfigurationError):
+                logging.getLogger("uvicorn.error").warning("Deferred Gateway CW announcement %s", notice)
                 conn.execute("""update gcw_deliveries set attempts=attempts+1,due=now()+interval '15 minutes'
                                 where notice=%s and email=%s""", (notice, email))
             else:
                 conn.execute("delete from gcw_deliveries where notice=%s and email=%s", (notice, email))
+
+def scores(conn, number):
+    row = conn.execute("""
+        select attempts,total,best,day,score from gcw_scores where number=%s
+    """, (number,)).fetchone() or (0, 0, 0, None, 0)
+    return dict(zip(("attempts","total","best","day","score"),row))
+
+
+@router.get("/practice")
+def practice(request: Request):
+    if not request.cookies.get("gcw_session"):
+        return None
+    with get_connection() as conn:
+        number = member_number(conn, request)
+        if conn.execute("select sync_practice from gcw_members where number=%s", (number,)).fetchone()[0]:
+            return dict(number=number, progress=scores(conn,number))
+
+
+class Attempt(BaseModel):
+    number: int
+    score: int = Field(ge=0,le=100)
+    daily: bool
+
+
+@router.post("/practice")
+def record_score(request: Request, data: Attempt):
+    with get_connection() as conn:
+        number = member_number(conn, request)
+        if data.number != number or not conn.execute("""
+            select 1 from gcw_members where number=%s and sync_practice for update
+        """, (number,)).fetchone():
+            raise HTTPException(403, "Practice sync disabled or account changed")
+        conn.execute("insert into gcw_scores(number) values (%s) on conflict do nothing", (number,))
+        conn.execute("""
+            update gcw_scores set attempts=attempts+1,total=total+%s,best=greatest(best,%s),
+              day=case when %s then (now() at time zone 'UTC')::date else day end,
+              score=case when %s then %s else score end
+            where number=%s and (not %s or day is distinct from (now() at time zone 'UTC')::date)
+        """,(data.score,data.score,data.daily,data.daily,data.score,number,data.daily))
+        return scores(conn,number)
+
+
+@router.get("/stats")
+def stats():
+    with get_connection() as conn:
+        members, nets = conn.execute("""
+            select (select count(*) from gcw_members), (select count(*) from gcw_nets where ended<=now())
+        """).fetchone()
+        return {"members":members, "nets":nets}
