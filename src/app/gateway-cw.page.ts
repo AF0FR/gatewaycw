@@ -79,7 +79,7 @@ export class GatewayCwPage {
     meta.updateTag({name:'description', content:pages[this.page][1]});
     meta.updateTag({property:'og:title', content:title});
     meta.updateTag({property:'og:description', content:pages[this.page][1]});
-    meta.updateTag({name:'robots', content:['admin','404'].includes(this.page) ? 'noindex' : 'index,follow'});
+    meta.updateTag({name:'robots', content:meta.getTag('name="gcw-preview"') || ['admin','404'].includes(this.page) ? 'noindex' : 'index,follow'});
   }
 
   loadDispatch(text: string) {

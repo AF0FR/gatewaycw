@@ -3,6 +3,7 @@ import os
 import secrets
 
 from fastapi import FastAPI, Header, HTTPException, Response
+from psycopg import Error as DatabaseError
 
 from app.routes import community, gcw_log, membership, research
 
@@ -36,6 +37,17 @@ def retry_mail(authorization: str = Header(default="")):
 @app.get("/api/health")
 def health():
     from app.db import get_connection
-    with get_connection() as conn:
-        conn.execute("select weekly,monthly from gcw_activity").fetchone()
+    try:
+        with get_connection() as conn:
+            conn.execute("""
+                select a.weekly, a.monthly, m.sync_practice, l.reviewed, n.started, s.attempts
+                from gcw_activity a, gcw_members m, gcw_leads l, gcw_nets n, gcw_scores s,
+                     gcw_sessions, gcw_requests, gcw_request_limits, gcw_mail, gcw_unsubscribe,
+                     gateway_cw_interest, gcw_attendance, gcw_notices, gcw_deliveries
+                where false
+            """)
+            if not conn.execute("select 1 from gcw_activity where singleton").fetchone():
+                raise HTTPException(503, "Database not initialized")
+    except DatabaseError as exc:
+        raise HTTPException(503, "Database unavailable") from exc
     return {"status": "ok"}

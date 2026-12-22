@@ -1,0 +1,9 @@
+.env
+.env.*
+.venv
+.angular
+dist
+tests
+.github
+__pycache__
+*.log

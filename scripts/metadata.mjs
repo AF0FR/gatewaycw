@@ -3,8 +3,17 @@ import pages from '../src/app/pages.json' with {type:'json'};
 
 const directory = 'dist/gatewaycw/browser/';
 const template = readFileSync(directory + 'index.html','utf8');
-if (process.env.VERCEL_ENV === "production" && !process.env.GCW_SITE_URL) throw new Error("Set GCW_SITE_URL before production deployment");
-const origin = new URL(process.env.GCW_SITE_URL || 'http://localhost:4200').origin;
+const preview = process.env.VERCEL_ENV === 'preview';
+const deployed = preview || process.env.VERCEL_ENV === 'production';
+const host = preview ? process.env.VERCEL_URL : process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const configured = process.env.GCW_SITE_URL?.trim() || (host && 'https://' + host);
+if (deployed && !configured) throw new Error('Set GCW_SITE_URL or expose Vercel system variables');
+const parsed = new URL(configured || 'http://localhost:4200');
+if ((deployed && parsed.protocol !== 'https:') || parsed.username || parsed.password ||
+    parsed.pathname !== '/' || parsed.search || parsed.hash) {
+  throw new Error('GCW_SITE_URL must be a site origin without paths or credentials');
+}
+const origin = parsed.origin;
 const url = path => origin + '/' + path;
 const write = (file, text) => writeFileSync(directory + file, text);
 const publicPages = Object.keys(pages).filter(path => !['admin','404'].includes(path));
@@ -20,7 +29,11 @@ for (const [path, [label, description]] of Object.entries(pages)) {
     '<meta property="og:url" content="' + url(path) + '">',
     '<link rel="canonical" href="' + url(path) + '">'
   ];
-  if (['admin','404'].includes(path)) tags.push('<meta name="robots" content="noindex">');
+  if (preview) tags.push('<meta name="gcw-preview" content="true">');
+  if (process.env.VERCEL_ENV === 'production' && process.env.GCW_ANALYTICS === 'true') {
+    tags.push('<meta name="gcw-analytics" content="true">');
+  }
+  if (preview || ['admin','404'].includes(path)) tags.push('<meta name="robots" content="noindex">');
   if (path === 'events') {
     const event = {
       '@context':'https://schema.org', '@type':'Event', name:'Telegraph Road Special Event',
@@ -34,4 +47,4 @@ for (const [path, [label, description]] of Object.entries(pages)) {
 }
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   publicPages.map(path => '<url><loc>' + url(path) + '</loc></url>').join('\n') + '</urlset>');
-write('robots.txt','User-agent: *\nAllow: /\nSitemap: ' + url('sitemap.xml') + '\n');
+write('robots.txt',preview ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\nSitemap: ' + url('sitemap.xml') + '\n');

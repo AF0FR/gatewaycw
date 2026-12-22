@@ -14,17 +14,20 @@ admins = [Depends(require_admin)]
 formats = {b"\xff\xd8\xff": "jpg", b"\x89PNG\r\n\x1a\n": "png", b"%PDF-": "pdf"}
 
 
+SCHEMA = """
+create table if not exists gcw_leads (
+    id bigint generated always as identity primary key,
+    member bigint not null references gcw_members on delete cascade,
+    submitted timestamptz not null default now(),
+    context text not null, source text not null, permission text not null,
+    attachment bytea, extension text, reviewed boolean not null default false
+);
+"""
+
+
 def initialize():
     with get_connection() as conn:
-        conn.execute("""
-            create table if not exists gcw_leads (
-                id bigint generated always as identity primary key,
-                member bigint not null references gcw_members on delete cascade,
-                submitted timestamptz not null default now(),
-                context text not null, source text not null, permission text not null,
-                attachment bytea, extension text, reviewed boolean not null default false
-            )
-        """)
+        conn.execute(SCHEMA)
 
 
 class Lead(BaseModel):

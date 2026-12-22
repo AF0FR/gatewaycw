@@ -29,11 +29,19 @@ Run `npm start` in a second terminal. Open http://localhost:4200. The Angular de
 
 1. Create a new Neon project for Gateway CW. Use its direct connection string with SSL in DATABASE_URL when running `python -m app.initialize` once per fresh database. This creates the activity, membership, verification, mail and announcement tables. No existing members or subscriptions are imported.
 2. Push this repository to its own remote and import it as a new Vercel project at the repository root. Use the Angular preset. vercel.json builds the frontend, routes /api requests to api/index.py and schedules mail retries.
-3. Set Vercel production variables from .env.example. Use the new Neon pooled URL for DATABASE_URL. Set GCW_SITE_URL to the full HTTPS origin of this deployment. Set GCW_FOUNDER_EMAIL before registration to reserve member 0001 for AF0FR. Configure a dedicated SMTP sender, host, credentials and port. Defaults use STARTTLS on 587. For implicit TLS use port 465 and SMTP_USE_SSL=true. SMTP_NOTIFICATION_EMAIL is optional for administrator notices. Set CRON_SECRET to a new random secret, for example the output of `openssl rand -hex 32`.
+3. Set Vercel production variables from .env.example. Use the new Neon pooled URL for DATABASE_URL. Leave GCW_SITE_URL unset to use the Vercel production URL, or set a dedicated HTTPS origin for your custom domain. Set GCW_FOUNDER_EMAIL before registration to reserve member 0001 for AF0FR. Configure a dedicated SMTP sender, host, credentials and port. Defaults use STARTTLS on 587. For implicit TLS use port 465 and SMTP_USE_SSL=true. SMTP_NOTIFICATION_EMAIL is optional for administrator notices. Set CRON_SECRET to a new random secret, for example the output of `openssl rand -hex 32`.
 4. Give previews a separate Neon branch, preview site URL, test sender and separate secrets. Keep production credentials scoped to production. Redeploy after changing settings.
 5. Verify /api/gateway-cw/activity returns JSON, then test signup, the emailed link, printing and recovery with a controlled mailbox. Test scheduling and ending a net on preview. Only operators can schedule, publish, cancel or end nets. Messages are public and nets expire two hours after starting. Contact logging stays in NetLogger.
 
 Verification emails send immediately. Confirmation triggers welcome and optional admin mail. Failed deliveries remain queued for later confirmations and a daily authenticated Vercel cron at 12 UTC. To process due mail manually with the target database and SMTP configured, run `python -c 'from app.routes.membership import flush_mail; flush_mail()'`.
+
+## Deployment verification
+
+The schema initializer runs the entire schema in one transaction. Use `python -m app.initialize --sql` to print the same SQL for a dedicated Neon SQL editor session. It contains no secrets. Apply it to an empty, dedicated database first. Check the Neon restore window and rehearse restoring to an isolated branch before opening membership.
+
+Preview builds discourage indexing and disable analytics. To enable optional production page counts, enable Vercel Web Analytics for this project, set GCW_ANALYTICS=true in Production and redeploy. Confirm that member and admin URLs are excluded.
+
+After launch run `node scripts/smoke.mjs https://YOUR-DOMAIN` with the canonical site address. This checks static page titles and canonical links, sitemap, database readiness, public net status and community statistics. Set the GitHub Actions **variable** GCW_PUBLIC_URL to the same address to activate daily checks. Leave it unset before launch. No provider credentials are used by the smoke test. It does not send email, register anyone or change net state.
 
 ## Operator setup
 
@@ -43,9 +51,9 @@ Leave GCW_OPERATOR_KEY blank on new deployments. Either email list disables lega
 
 Dates start blank. Administrators can set a first Tuesday date for the monthly 80m roundtable and any Tuesday for the weekly 40m net in Regular net launch dates. Clear the respective field to pause it. Times stay at 7 PM and 7:30 PM Central. A one-off scheduled net takes priority in the status display. Calendar downloads cover a single occurrence.
 
-Membership link requests retain the five-minute delay per address. GCW_REQUESTS_PER_HOUR defaults to 40 per requesting network address as seen by the API. Verify that the hosting proxy preserves distinct client addresses before launch. Check /api/health after initializing the database. It reads the schedule columns and returns a status without credentials.
+Membership link requests retain the five-minute delay per address. GCW_REQUESTS_PER_HOUR defaults to 40 per requesting network address as seen by the API. Verify that the hosting proxy preserves distinct client addresses before launch. Check /api/health after initializing the database. It checks the application tables and initial activity row without returning credentials.
 
-Set GCW_SITE_URL in the build environment as well as the API. The build generates route metadata, robots.txt and sitemap.xml for that origin. Verify deep links to /nets, /events, /learn, /history, /archive, /members and /admin after deployment.
+When using GCW_SITE_URL, set it for both build and runtime in the correct environment. Otherwise expose Vercel system variables. Production uses VERCEL_PROJECT_PRODUCTION_URL and Preview uses VERCEL_URL. Keep preview settings separate and leave the local http://localhost:4200 value out of Vercel. The build generates route metadata, robots.txt and sitemap.xml for that origin. Verify deep links to /nets, /events, /learn, /history, /archive, /members and /admin after deployment.
 
 ## Community features
 

@@ -13,34 +13,37 @@ operators = [Depends(require_operator)]
 admins = [Depends(require_admin)]
 
 
+SCHEMA = """
+alter table gcw_members add column if not exists sync_practice boolean not null default false;
+create table if not exists gcw_scores (
+    number bigint primary key references gcw_members on delete cascade,
+    attempts bigint not null default 0, total bigint not null default 0,
+    best integer not null default 0, day date, score integer not null default 0
+);
+create table if not exists gcw_unsubscribe (
+    token text primary key, email text unique references gateway_cw_interest on delete cascade
+);
+create table if not exists gcw_attendance (
+    net bigint references gcw_nets on delete cascade,
+    number bigint references gcw_members on delete cascade,
+    primary key(net,number)
+);
+create table if not exists gcw_notices (
+    id bigint generated always as identity primary key,
+    title text not null, body text not null, posted timestamptz not null default now()
+);
+create table if not exists gcw_deliveries (
+    notice bigint references gcw_notices on delete cascade,
+    email text references gateway_cw_interest on delete cascade,
+    attempts int not null default 0, due timestamptz not null default now(),
+    primary key(notice,email)
+);
+"""
+
+
 def initialize():
     with get_connection() as conn:
-        conn.execute("""
-            alter table gcw_members add column if not exists sync_practice boolean not null default false;
-            create table if not exists gcw_scores (
-                number bigint primary key references gcw_members on delete cascade,
-                attempts bigint not null default 0, total bigint not null default 0,
-                best integer not null default 0, day date, score integer not null default 0
-            );
-            create table if not exists gcw_unsubscribe (
-                token text primary key, email text unique references gateway_cw_interest on delete cascade
-            );
-            create table if not exists gcw_attendance (
-                net bigint references gcw_nets on delete cascade,
-                number bigint references gcw_members on delete cascade,
-                primary key(net,number)
-            );
-            create table if not exists gcw_notices (
-                id bigint generated always as identity primary key,
-                title text not null, body text not null, posted timestamptz not null default now()
-            );
-            create table if not exists gcw_deliveries (
-                notice bigint references gcw_notices on delete cascade,
-                email text references gateway_cw_interest on delete cascade,
-                attempts int not null default 0, due timestamptz not null default now(),
-                primary key(notice,email)
-            )
-        """)
+        conn.execute(SCHEMA)
 
 
 def member_number(conn, request):

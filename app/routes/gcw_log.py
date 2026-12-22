@@ -1,4 +1,4 @@
-﻿"""Public Gateway CW net status. Contact logging stays in NetLogger."""
+"""Public Gateway CW net status. Contact logging stays in NetLogger."""
 from datetime import date, datetime
 
 from fastapi import Depends, APIRouter, HTTPException, Response
@@ -11,27 +11,30 @@ from app.db import get_connection
 router = APIRouter(prefix="/gateway-cw/activity", tags=["Gateway CW"])
 
 
+SCHEMA = """
+create table if not exists gcw_activity (
+    singleton boolean primary key default true check (singleton),
+    activity text,
+    expires timestamptz,
+    message text not null default ''
+);
+alter table gcw_activity add column if not exists weekly date;
+alter table gcw_activity add column if not exists monthly date;
+alter table gcw_activity add column if not exists frequency text;
+alter table gcw_activity add column if not exists starts_at timestamptz;
+create table if not exists gcw_nets (
+    id bigint generated always as identity primary key,
+    frequency text not null, message text not null,
+    started timestamptz not null, ended timestamptz not null
+);
+alter table gcw_activity add column if not exists net_id bigint references gcw_nets;
+insert into gcw_activity (singleton) values (true) on conflict do nothing;
+"""
+
+
 def initialize():
     with get_connection() as conn:
-        conn.execute("""
-            create table if not exists gcw_activity (
-                singleton boolean primary key default true check (singleton),
-                activity text,
-                expires timestamptz,
-                message text not null default ''
-            );
-            alter table gcw_activity add column if not exists weekly date;
-            alter table gcw_activity add column if not exists monthly date;
-            alter table gcw_activity add column if not exists frequency text;
-            alter table gcw_activity add column if not exists starts_at timestamptz;
-            create table if not exists gcw_nets (
-                id bigint generated always as identity primary key,
-                frequency text not null, message text not null,
-                started timestamptz not null, ended timestamptz not null
-            );
-            alter table gcw_activity add column if not exists net_id bigint references gcw_nets;
-            insert into gcw_activity (singleton) values (true) on conflict do nothing
-        """)
+        conn.execute(SCHEMA)
 
 
 class StartNet(BaseModel):

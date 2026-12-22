@@ -22,3 +22,15 @@ bootstrapApplication(App, {
     ], withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }))
   ]
 }).catch(console.error);
+
+if (document.querySelector('meta[name="gcw-analytics"]')) {
+  void import('@vercel/analytics').then(({inject}) => inject({
+    mode: 'production',
+    beforeSend(event) {
+      const url = new URL(event.url, location.origin);
+      const path = url.pathname.slice(1);
+      if (!Object.hasOwn(pages, path) || ['members', 'admin', '404'].includes(path)) return null;
+      return {...event, url: url.origin + url.pathname};
+    }
+  }));
+}

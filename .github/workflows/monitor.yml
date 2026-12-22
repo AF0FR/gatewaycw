@@ -1,0 +1,20 @@
+name: Public site smoke test
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 15 * * *'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: vars.GCW_PUBLIC_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/smoke.mjs
+        env:
+          GCW_PUBLIC_URL: ${{ vars.GCW_PUBLIC_URL }}
