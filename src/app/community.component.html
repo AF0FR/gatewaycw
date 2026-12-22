@@ -1,0 +1,75 @@
+@if (failed) {
+  <p role="status">Community records unavailable. <button (click)="load()">Retry</button></p>
+} @else if (loading) {
+  <p role="status">Loading…</p>
+} @else {
+  @if (mode === 'directory') {
+    <small>Station register · {{listings.length}} public listings</small>
+    <h2>Member directory</h2>
+    <p>Only members who choose to be listed appear here. <a routerLink="/members">Manage your listing →</a></p>
+    <label>Find a name, call sign or GCW number
+      <input type="search" [(ngModel)]="search">
+    </label>
+    @for (m of matches; track m.number) {
+      <article class="flex flex-wrap justify-between gap-2">
+        <b>GCW #{{m.number}}</b><span>{{m.name}}</span><strong>{{m.callsign}}</strong>
+      </article>
+    } @empty { <p>{{listings.length ? 'No matching members.' : 'No public listings yet.'}}</p> }
+  }
+  @if (mode === 'nets') {
+    <small>Station log</small><h2>Past nets</h2>
+    @for (n of nets; track n.id) {
+      <article>
+        <h3>{{n.frequency}} MHz · {{n.started | date:'MMM d, y'}}</h3>
+        <p>{{n.started | date:'HH:mm':'UTC'}}–{{n.ended | date:'HH:mm':'UTC'}} UTC · {{n.count}} member check-ins</p>
+        @if (n.message) { <blockquote>{{n.message}}</blockquote> }
+      </article>
+    } @empty { <p>The first completed net will appear here.</p> }
+  }
+  @if (mode === 'operator') {
+    <h2>Member check-ins</h2>
+    <button (click)="load()">Refresh completed nets</button>
+    @if (nets.length) {
+      <form ngNativeValidate (ngSubmit)="attendance(true)">
+        <label>Completed net
+          <select name="net" [(ngModel)]="net" required>
+            @for (n of nets; track n.id) {
+              <option [ngValue]="n.id">#{{n.id}} · {{n.started | date:'MMM d, y HH:mm':'UTC'}} UTC · {{n.frequency}} MHz · {{n.count}} recorded</option>
+            }
+          </select>
+        </label>
+        <label>Verified call sign or GCW number from NetLogger
+          <input name="member" [(ngModel)]="member" required maxlength="16" pattern="[A-Za-z0-9]+">
+        </label>
+        <button [disabled]="busy">Record attendance</button>
+        <button type="button" [disabled]="busy || !member" (click)="attendance(false)">Remove attendance</button>
+      </form>
+    } @else { <p>End a net to record participation.</p> }
+    <p role="status">{{feedback}}</p>
+    <h2>Publish an announcement</h2>
+    <form ngNativeValidate (ngSubmit)="publish()">
+      <label>Headline<input name="title" required maxlength="100" [(ngModel)]="title"></label>
+      <label>Public message<textarea name="body" rows="4" required maxlength="1500" [(ngModel)]="body"></textarea></label>
+      <label><input type="checkbox" name="email" [(ngModel)]="email"> Also email subscribers</label>
+      <button [disabled]="busy || !title.trim() || !body.trim()">Publish{{email ? ' and email' : ''}}</button>
+    </form>
+    @if (outbox; as q) {
+      <h3>Announcement email</h3>
+      <p>{{q.pending}} pending · {{q.ready}} ready now · {{q.failed}} failed after eight tries</p>
+      <button (click)="sendBatch()" [disabled]="busy || !q.ready">Send next 10</button>
+      <button (click)="load()" [disabled]="busy">Refresh queue</button>
+    }
+  }
+  @if (mode === 'operator' || (mode === 'notices' && notices.length)) {
+    <h2>Announcements</h2>
+    @for (notice of notices; track notice.id) {
+      <article>
+        <small>{{notice.posted | date:'mediumDate'}}</small>
+        <h3>{{notice.title}}</h3><p class="whitespace-pre-wrap">{{notice.body}}</p>
+        @if (mode === 'operator') {
+          <button [disabled]="busy" (click)="remove(notice.id)">Withdraw</button>
+        }
+      </article>
+    }
+  }
+}

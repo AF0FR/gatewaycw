@@ -5,6 +5,7 @@
   "history": ["Telegraph history", "Trace the wire from St. Louis to Nashville through historical maps, telegrams and eyewitness accounts."],
   "learn": ["Learn Morse", "Hear your call sign or a historical dispatch in International Morse at 5 to 25 words per minute."],
   "archive": ["Community archive", "Share historical photographs, maps, stories and corrections with Gateway CW."],
+  "directory": ["Member directory", "Search public Gateway CW listings by name, call sign or membership number."],
   "members": ["Membership", "Join Gateway CW for free or retrieve your lifetime membership certificate."],
   "admin": ["Net control", "Operator access for Gateway CW."]
 }

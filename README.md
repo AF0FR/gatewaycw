@@ -41,6 +41,16 @@ The homepage shows the planned weekly or monthly slot until an operator schedule
 
 Set GCW_SITE_URL in the build environment as well as the API. The build generates route metadata, robots.txt and sitemap.xml for that origin. Verify deep links to /nets, /events, /learn, /history, /archive, /members and /admin after deployment.
 
+## Community features
+
+Run `python -m app.initialize` against each dedicated database before deploying this version, including an existing Phase 1 database. It adds the new tables and columns without resetting memberships. Previously completed nets cannot be reconstructed from Phase 1.
+
+- **Members** — At /members, use the existing email link flow to sign in. Confirming the link starts a seven-day session in that browser. Sign out on shared devices. Members can print certificates, review check-ins and change email and directory preferences separately.
+- **Directory** — /directory searches only opted-in listings. Public fields are member number, name and call sign. Existing and new members start unlisted.
+- **Net history** — /nets lists completed nets, including automatic two-hour closures. Canceled future nets are discarded. Historical dispatches remain public. Keep private information out of dispatches.
+- **Awards** — At /admin, refresh completed nets, select the correct session and use NetLogger records to enter each verified call sign or GCW number. Repeat entries count once. Remove erroneous entries with the same identifier. Members earn dashboard badges at 1, 5 and 10 distinct nets. The public history shows aggregate member counts.
+- **Announcements** — Publish from /admin to the homepage. Email is optional and requires confirmation. Publishing queues current subscribers and starts a batch of up to ten. Refresh the queue and use Send next 10 for larger lists. The daily mail job also attempts one batch. Failed messages become eligible after 15 minutes and stop retrying after eight attempts. Unsubscribing or withdrawing a notice cancels queued deliveries. Sent messages cannot be recalled.
+
 ## Verification
 
 Run `npm run build` and `node --experimental-strip-types --test tests/schedule.test.mjs`. Install test dependencies with `python -m pip install -r tests/requirements.txt`. In the activated Python environment run the following with a disposable direct PostgreSQL URL. Integration tests create and remove isolated schemas and mock email delivery. Without GCW_TEST_URL only validation and operator tests run.

@@ -1,3 +1,4 @@
+import { CommunityComponent } from './community.component';
 import { ActivityComponent } from './log.component';
 import { RouteMapComponent } from './route-map.component';
 import { MembershipComponent } from './membership.component';
@@ -14,7 +15,7 @@ const alphabet = new Map(Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', (let
 
 @Component({
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
+  imports: [CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
   templateUrl: './gateway-cw.page.html',
   styleUrl: './gateway-cw.page.css'
 })
@@ -29,7 +30,7 @@ export class GatewayCwPage implements OnDestroy {
   readonly monthly = nextSlot(Date.now(), true);
   calendar = calendar;
   readonly navigation = ['nets', 'events', 'history', 'learn', 'archive', 'members'] as const;
-  readonly labels = { nets:'Nets', events:'Events', history:'History', learn:'Learn Morse', archive:'Archive', members:'Join free' };
+  readonly labels = { nets:'Nets', events:'Events', history:'History', learn:'Learn Morse', archive:'Archive', members:'Members' };
   readonly heading = pages[this.page]?.[0];
   menu = false;
   private audio?: AudioContext;

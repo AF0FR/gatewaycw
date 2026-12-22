@@ -1,0 +1,124 @@
+import os
+import re
+import unittest
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
+from uuid import uuid4
+
+import psycopg
+from fastapi.testclient import TestClient
+
+from api.index import app
+from app.routes import community, gcw_log, membership
+
+
+@unittest.skipUnless(os.getenv("GCW_TEST_URL"), "Requires disposable PostgreSQL")
+class CommunityTests(unittest.TestCase):
+    root = "/api/gateway-cw"
+    base = root + "/community"
+    operator = {"Authorization": "Bearer operator"}
+
+    def setUp(self):
+        schema = "test_" + uuid4().hex
+        dsn = os.environ["GCW_TEST_URL"]
+        with psycopg.connect(dsn) as conn:
+            conn.execute("create schema " + schema)
+
+        def cleanup():
+            with psycopg.connect(dsn) as conn:
+                conn.execute("drop schema " + schema + " cascade")
+
+        self.addCleanup(cleanup)
+        self.enterContext(patch.dict(os.environ, GCW_OPERATOR_KEY="operator"))
+        for module in (membership, gcw_log, community):
+            self.enterContext(patch.object(module, "get_connection", lambda: psycopg.connect(
+                dsn, options="-c search_path=" + schema)))
+            module.initialize()
+            module.initialize()
+        self.enterContext(patch.multiple(membership, SMTP_FROM_EMAIL="sender@example.org",
+                                         SMTP_NOTIFICATION_EMAIL="", SITE="https://testserver", FOUNDER=""))
+        self.mail = self.enterContext(patch.object(membership, "deliver"))
+        self.client = self.enterContext(TestClient(app, base_url="https://testserver"))
+
+    def signup(self):
+        endpoint = self.root + "/membership"
+        response = self.client.post(endpoint + "/request", json={
+            "name": "Test Member", "email": "member@example.org", "callsign": "K0ABC"})
+        self.assertEqual(response.status_code, 202)
+        token = re.search(r"#member=(\S+)", self.mail.call_args.args[0].get_content())[1]
+        response = self.client.post(endpoint + "/confirm", json={"token": token})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("HttpOnly", response.headers["set-cookie"])
+        self.assertIn("Secure", response.headers["set-cookie"])
+        self.mail.reset_mock()
+
+    def test_directory_and_mail(self):
+        me = self.base + "/me"
+        directory = self.base + "/directory"
+        news = self.base + "/notices"
+        self.assertEqual(self.client.get(me).status_code, 401)
+        self.signup()
+        self.assertFalse(self.client.get(me).json()["listed"])
+        self.assertEqual(self.client.get(directory).json(), [])
+        self.client.put(me, json={"listed": True, "subscribed": True})
+        self.assertEqual(self.client.get(directory).json(), [
+            {"name":"Test Member", "callsign":"K0ABC", "number":"0002"}])
+        payload = {"title":"New net", "body":"Tuesday", "email":True}
+        self.assertEqual(self.client.post(news, json=payload).status_code, 401)
+        self.assertEqual(self.client.post(news, json=payload, headers=self.operator).json()["queued"], 1)
+        self.mail.assert_called_once()
+        self.assertEqual(str(self.mail.call_args.args[0]["To"]), "member@example.org")
+        notice = news + "/" + str(self.client.get(news).json()[0]["id"])
+        self.assertEqual(self.client.delete(notice).status_code, 401)
+        self.client.delete(notice, headers=self.operator)
+        self.assertEqual(self.client.get(news).json(), [])
+        self.client.put(me, json={"listed": False, "subscribed": False})
+        self.assertEqual(self.client.get(directory).json(), [])
+        self.assertEqual(self.client.post(news, json=payload, headers=self.operator).json()["queued"], 0)
+        self.client.delete(me)
+        self.assertEqual(self.client.get(me).status_code, 401)
+
+    def test_deferred_delivery_and_opt_out(self):
+        self.signup()
+        me = self.base + "/me"
+        queue = self.base + "/outbox"
+        self.assertEqual(self.client.get(queue).status_code, 401)
+        self.assertEqual(self.client.post(queue).status_code, 401)
+        self.client.put(me, json={"listed": False, "subscribed": True})
+        self.mail.side_effect = OSError()
+        self.client.post(self.base + "/notices", headers=self.operator,
+                         json={"title":"Event", "body":"Schedule", "email":True})
+        self.assertEqual(self.client.get(queue, headers=self.operator).json(),
+                         {"pending":1, "ready":0, "failed":0})
+        self.client.put(me, json={"listed": False, "subscribed": False})
+        self.assertEqual(self.client.post(queue, headers=self.operator).json()["pending"], 0)
+        self.mail.assert_called_once()
+
+    def test_archive_and_participation(self):
+        self.signup()
+        nets = self.base + "/nets"
+        def publish(**update):
+            return self.client.put(self.root+"/activity", headers=self.operator, json=update).json()
+        scheduled = publish(frequency="7.055", starts_at=(datetime.now(UTC)+timedelta(hours=1)).isoformat())
+        publish(session=scheduled["session"])
+        self.assertEqual(self.client.get(nets).json(), [])
+        live = publish(frequency="7.055", message="Test dispatch")
+        self.assertEqual(self.client.get(nets).json(), [])
+        publish(session=live["session"])
+        item, = self.client.get(nets).json()
+        self.assertEqual(item["message"], "Test dispatch")
+        url = nets + "/" + str(item["id"]) + "/attendance"
+        data = {"member":"k0abc", "present":True}
+        self.assertEqual(self.client.put(url, json=data).status_code, 401)
+        for member in ("k0abc", "0002"):
+            data["member"] = member
+            self.assertEqual(self.client.put(url, headers=self.operator, json=data).json()["number"], "0002")
+        self.assertEqual(self.client.get(nets).json()[0]["count"], 1)
+        self.assertEqual(len(self.client.get(self.base+"/me").json()["attendance"]), 1)
+        data["present"] = False
+        self.client.put(url, headers=self.operator, json=data)
+        self.assertEqual(self.client.get(self.base+"/me").json()["attendance"], [])
+        publish(frequency="3.55")
+        with community.get_connection() as conn:
+            conn.execute("update gcw_nets set ended=now() where frequency='3.55'")
+        self.assertEqual(len(self.client.get(nets).json()), 2)

@@ -67,3 +67,4 @@
   @if (!current?.starts_at) { <div>Regular nets await a launch date.</div> }
   <button class="link" (click)="calendar(start, 'Gateway CW - ' + label)">Add to calendar ↓</button>
 }
+@if (authorized) { <gcw-community mode="operator" [credential]="credential" /> }

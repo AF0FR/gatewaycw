@@ -123,3 +123,4 @@ nav .active {text-decoration:underline;text-underline-offset:6px}
 }
 @media print {header,footer,.sr-only {display:none}}
 button.ical {background:transparent;color:#943413;text-decoration:underline;padding:.75rem 0}
+.bulletins:not(:empty) {padding:2rem max(6vw,(100% - 1120px)/2);border-bottom:1px solid #142f3040}

@@ -1,3 +1,4 @@
+import { CommunityComponent } from './community.component';
 import { Component, DestroyRef, inject, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { calendar, nextSlot } from './schedule';
@@ -16,14 +17,14 @@ interface Activity {
 @Component({
   standalone: true,
   selector: 'gcw-activity',
-  imports: [FormsModule, DatePipe],
+  imports: [CommunityComponent, FormsModule, DatePipe],
   templateUrl: './log.component.html',
   styleUrl: './log.component.css'
 })
 export class ActivityComponent {
   admin = input(false);
   key = '';
-  private credential = '';
+  credential = '';
   get authorized() { return !!this.credential; }
   now = Date.now();
   weekly = nextSlot(this.now);

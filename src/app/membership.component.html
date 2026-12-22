@@ -1,6 +1,36 @@
 ﻿<section aria-labelledby="membership-title">
-  <h2 id="membership-title">{{ member ? 'Your membership' : recovering ? 'Retrieve your certificate' : token ? 'Verify your email' : 'Free Gateway CW membership' }}</h2>
-  @if (member) {
+  <h2 id="membership-title">{{ member ? 'Your membership' : recovering ? 'Open your dashboard' : token ? 'Verify your email' : 'Free Gateway CW membership' }}</h2>
+  <div class="account">
+    <a routerLink="/directory">Search the member directory →</a>
+    @if (member) { <button class="switch" [disabled]="busy" (click)="logout()">Sign out</button> }
+  </div>
+  @if (checking) { <p>Loading your dashboard…</p> }
+  @else if (member) {
+    @if (dashboard; as d) {
+      <div class="dashboard">
+        <h3>{{d.name}} · GCW #{{d.number}}</h3>
+        <label class="opt-in"><input type="checkbox" [(ngModel)]="d.listed" [disabled]="busy"> List my name, call sign and GCW number in the public directory.</label>
+        <label class="opt-in"><input type="checkbox" [(ngModel)]="d.subscribed" [disabled]="busy"> Send me net and event announcements by email.</label>
+        <button [disabled]="busy" (click)="save(d)">Save preferences</button>
+        <p role="status">{{feedback}}</p>
+        <h3>Participation awards</h3>
+        <p>{{d.attendance.length}} completed nets with a check-in recorded by net control.</p>
+        <div class="awards">
+          @for (award of awards; track award.count) {
+            <div [class.earned]="d.attendance.length >= award.count">
+              <strong>{{award.count}}</strong>{{award.name}}
+              <small>{{d.attendance.length >= award.count ? '✓ Earned' : (award.count - d.attendance.length) + ' to go'}}</small>
+            </div>
+          }
+        </div>
+        <details>
+          <summary>My check-ins ({{d.attendance.length}})</summary>
+          @for (n of d.attendance; track $index) {
+            <p>{{n.started | date:'MMM d, y · HH:mm':'UTC'}} UTC · {{n.frequency}} MHz</p>
+          } @empty { <a routerLink="/nets">Find your first net →</a> }
+        </details>
+      </div>
+    }
     <div class="certificate">
       <img src="assets/gatewaycw/emblem.svg" alt="" width="88" height="88" class="mx-auto mb-4">
       <strong>Gateway CW</strong>
@@ -49,9 +79,9 @@
       }
       <button [disabled]="busy">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
       <button class="switch" type="button" [disabled]="busy" (click)="recovering = !recovering; feedback = ''">
-        {{ recovering ? 'Join Gateway CW' : 'Already a member? Retrieve your certificate' }}
+        {{ recovering ? 'Join Gateway CW' : 'Already a member? Sign in or retrieve your certificate' }}
       </button>
     </form>
   }
-  <p role="status">{{ feedback }}</p>
+  @if (!dashboard) { <p role="status">{{ feedback }}</p> }
 </section>

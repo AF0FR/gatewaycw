@@ -1,6 +1,7 @@
-﻿import { Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
@@ -11,10 +12,16 @@ interface Member {
   joined: string;
 }
 
+interface Dashboard extends Member {
+  listed: boolean;
+  subscribed: boolean;
+  attendance: {started:string; frequency:string}[];
+}
+
 @Component({
   standalone: true,
   selector: 'gcw-membership',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './membership.component.html',
   styleUrl: './membership.component.css'
 })
@@ -31,12 +38,54 @@ export class MembershipComponent {
   busy = false;
   feedback = '';
   member?: Member;
+  dashboard?: Dashboard;
+  checking = false;
+  private me = '/api/gateway-cw/community/me';
+  readonly awards = [
+    {count:1, name:'First check-in'},
+    {count:5, name:'Regular operator'},
+    {count:10, name:'Telegraph Road veteran'}
+  ];
 
   constructor() {
     const router = inject(Router);
     if (this.token) {
       void router.navigate([], { fragment: 'membership', replaceUrl: true });
+    } else {
+      this.load();
     }
+  }
+
+  load() {
+    this.checking = true;
+    this.http.get<Dashboard>(this.me).pipe(finalize(() => this.checking = false)).subscribe({
+      next: data => { this.member = this.dashboard = data; this.feedback = ''; },
+      error: err => {
+        if (err.status !== 401 || this.member) this.feedback = 'Dashboard unavailable. Reload to try again.';
+      }
+    });
+  }
+
+  save(data: Dashboard) {
+    this.busy = true;
+    this.http.put<Dashboard>(this.me, {listed:data.listed, subscribed:data.subscribed})
+      .pipe(finalize(() => this.busy = false)).subscribe({
+        next: updated => { this.member = this.dashboard = updated; this.feedback = 'Preferences saved.'; },
+        error: err => this.feedback = err.status === 401 ? 'Session expired. Sign in again.' : 'Preferences were not saved.'
+      });
+  }
+
+  logout() {
+    this.busy = true;
+    this.http.delete(this.me).pipe(finalize(() => this.busy = false)).subscribe({
+      next: () => {
+        this.member = this.dashboard = undefined;
+        this.feedback = this.name = this.callsign = this.email = '';
+        this.announcements = false;
+        this.recovering = true;
+      },
+      error: () => this.feedback = 'Unable to sign out. Please try again.'
+    });
   }
 
   request() {
@@ -66,6 +115,7 @@ export class MembershipComponent {
         next: member => {
           this.member = member;
           this.token = this.feedback = '';
+          this.load();
         },
         error: err => {
           if ([400, 409, 422].includes(err.status)) {

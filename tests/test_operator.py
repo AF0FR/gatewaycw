@@ -21,7 +21,7 @@ class OperatorTests(unittest.TestCase):
                     self.assertEqual(response.status_code, 401)
             connect.assert_not_called()
             self.assertEqual(self.client.post(self.url + "/authorize", headers=headers).status_code, 204)
-            connect.return_value.__enter__.return_value.execute.return_value.fetchone.return_value = None
+            connect.return_value.__enter__.return_value.execute.return_value.fetchone.side_effect = [(1,), None, None]
             self.assertEqual(self.client.put(self.url, json={"frequency":"7.055"}, headers=headers).status_code, 200)
             self.assertEqual(self.client.get(self.url).status_code, 200)
 

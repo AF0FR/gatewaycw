@@ -50,6 +50,7 @@
     </svg>
   </section>
 
+  <gcw-community class="bulletins" />
   <section class="feature">
     <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
     <div><p>Copy historical dispatches on 80, 40 and 20 meters. Return July 27 for the anniversary of the People’s Line.</p><a routerLink="/events">Explore the event →</a></div>
@@ -91,6 +92,7 @@
         <code>CQ GCW GCW GCW DE AF0FR AF0FR K<br>GE ALL WELCOME TO TELEGRAPH ROAD ROUNDTABLE<br>QNI K</code>
       </details>
     </article>
+    <gcw-community mode="nets" />
     <a routerLink="/events">Telegraph Road Special Event · July 2027 →</a>
     <div>
       <h3>How to check in</h3>
@@ -232,6 +234,9 @@
     </article>
   </section>
 }
+@case ('directory') {
+  <section id="net"><gcw-community mode="directory" /></section>
+}
 @case ('members') {
   <gcw-membership id="membership"></gcw-membership>
 }
@@ -244,4 +249,4 @@
 }
 }
 </main>
-<footer><a routerLink="/">Gateway CW</a><a routerLink="/admin">Net control</a><a href="https://af0fr.com/">AF0FR ↗</a></footer>
+<footer><a routerLink="/">Gateway CW</a><a routerLink="/directory">Member directory</a><a routerLink="/admin">Net control</a><a href="https://af0fr.com/">AF0FR ↗</a></footer>

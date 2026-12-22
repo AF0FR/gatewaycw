@@ -19,3 +19,15 @@ strong,b {display:block;font-size:1.6rem}
 .preview small {text-transform:uppercase;letter-spacing:.12em;color:#943413}
 .certificate {background:#fffaf0;outline:1px solid #943413;outline-offset:-12px;padding:3rem 1.5rem}
 .certificate strong {font-size:clamp(1.8rem,4vw,3rem)}
+.account {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:1rem 0}
+a {text-decoration:underline;text-underline-offset:4px}
+.dashboard {overflow-wrap:anywhere}
+.dashboard h3 {font:bold 1.6rem Georgia;margin:1.5rem 0 .5rem}
+.awards {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.6rem}
+.awards div {border:3px double #416461;text-align:center;padding:1rem .5rem;background:#fffaf0;font:bold 1.1rem Georgia}
+.awards .earned {background:#142f30;color:#fffaf0;border-color:#ffc38d}
+.awards strong {font:italic 2.5rem Georgia}
+.awards small {display:block;margin-top:.65rem;font: .85rem monospace}
+details {margin:1.25rem 0}
+summary {cursor:pointer;font-weight:600}
+@media print {.dashboard,.account {display:none}}

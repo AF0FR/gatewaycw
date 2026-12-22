@@ -32,6 +32,11 @@ def initialize():
                 joined date not null default (now() at time zone 'America/Chicago')::date,
                 check ((number = 1) = (callsign is not distinct from 'AF0FR'))
             );
+            alter table gcw_members add column if not exists listed boolean not null default false;
+            create table if not exists gcw_sessions (
+                digest bytea primary key, number bigint references gcw_members(number) on delete cascade,
+                expires timestamptz not null default now() + interval '7 days'
+            );
             create table if not exists gcw_requests (
                 email text primary key, name text, callsign text,
                 digest bytea unique, requested timestamptz not null default now()
@@ -178,6 +183,11 @@ def confirm(data: Confirmation, response: Response, background: BackgroundTasks)
         conn.execute("""
             update gcw_requests set digest=null,name=null,callsign=null,announcements=false where email=%s
         """, (email,))
+        session = secrets.token_urlsafe(32)
+        conn.execute("delete from gcw_sessions where expires <= now()")
+        conn.execute("insert into gcw_sessions(digest,number) values (%s,%s)", (digest(session), member[0]))
+    response.set_cookie("gcw_session", session, max_age=604800, httponly=True, samesite="strict",
+                        secure=SITE.startswith("https://") or bool(os.getenv("VERCEL")), path="/api/gateway-cw")
     number, name, call, joined = member
     return {"number": f"{number:04d}", "name": name, "callsign": call, "joined": joined}
 
