@@ -3,7 +3,7 @@ import {Component, HostListener, OnDestroy, NgZone, inject} from '@angular/core'
 import {FormsModule} from '@angular/forms';
 import {accuracy, clean, daily, encode, letters, notes, randomCall} from './morse';
 
-type Mode = 'Player'|'Daily dispatch'|'Call signs'|'Net practice'|'Straight key';
+type Mode = 'Progressive groups'|'Player'|'Daily dispatch'|'Call signs'|'Net practice'|'Straight key';
 const empty = () => ({attempts:0, total:0, best:0, day:'', score:0});
 
 @Component({
@@ -13,7 +13,7 @@ const empty = () => ({attempts:0, total:0, best:0, day:'', score:0});
   styleUrl:'./trainer.component.css'
 })
 export class TrainerComponent implements OnDestroy {
-  modes: Mode[] = ['Player','Daily dispatch','Call signs','Net practice','Straight key'];
+  modes: Mode[] = ['Player','Daily dispatch','Call signs','Net practice','Progressive groups','Straight key'];
   mode: Mode = 'Player';
   letters = letters;
   encode = encode;
@@ -69,6 +69,10 @@ export class TrainerComponent implements OnDestroy {
     if (history.state?.daily) this.choose('Daily dispatch');
   }
 
+  alphabet = 'KMURESNAPTLWIJZFOYVG5Q9H38B427C1D60X';
+  level = 2;
+  drillLevel = 2;
+
   choose(mode:Mode) {
     this.stop();
     this.clearKey();
@@ -76,7 +80,12 @@ export class TrainerComponent implements OnDestroy {
     this.copy = '';
     this.result = undefined;
     this.heard = false;
-    if (mode === 'Daily dispatch') {
+    if (mode === 'Progressive groups') {
+      this.drillLevel = this.level;
+      const pool = this.alphabet.slice(0,this.level);
+      const pick = () => pool[Math.floor(Math.random()*pool.length)];
+      this.prompt = this.answer = Array.from({length:5}, () => Array.from({length:5},pick).join('')).join(' ');
+    } else if (mode === 'Daily dispatch') {
       this.today = daily(Date.now());
       this.prompt = this.answer = this.today.text;
     } else if (mode === 'Call signs') {
@@ -95,6 +104,9 @@ export class TrainerComponent implements OnDestroy {
       return;
     }
     this.result = accuracy(this.answer,this.copy);
+    if (this.mode === 'Progressive groups' && this.result >= 90 && this.level < this.alphabet.length) {
+      this.level++;
+    }
     if (this.account) {
       this.syncing = true;
       this.http.post<ReturnType<typeof empty>>(this.endpoint, {

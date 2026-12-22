@@ -23,7 +23,14 @@
         @if (progress.day === today.date) { <b>Today’s recorded score · {{progress.score}}%</b> }
       } @else {
         <h3>{{mode}}</h3>
+        @if (mode === 'Progressive groups') {
+          <p>Copy five groups of five, including spaces. Score 90% to add a character.</p>
+          <label>Character pool · {{alphabet.slice(0,drillLevel)}}
+            <input type="range" min="2" [max]="alphabet.length" [ngModel]="drillLevel" (ngModelChange)="level=$event; choose(mode)">
+          </label>
+        } @else {
         <p>{{mode === 'Call signs' ? 'Copy the generated call sign.' : 'Listen for CQ GCW. Copy only the station after DE. The simulated operator repeats the call before inviting check-ins.'}}</p>
+        }
       }
       <div class="row">
         <button class="primary" [disabled]="playing || (mode==='Player' && !clean(message))" (click)="play(mode==='Player' ? message : prompt)">{{heard ? 'Replay' : '▶ Play code'}}</button>
@@ -42,7 +49,7 @@
               <label>Your practice call<input name="station" [(ngModel)]="station" maxlength="12" placeholder="e.g. W1ABC"></label>
               <button type="button" [disabled]="!checkIn || playing" (click)="play(checkIn, true)">Hear check-in and reply</button>
             }
-            <button (click)="choose(mode)" type="button">{{mode==='Daily dispatch' ? 'Practice again' : 'Next station'}}</button>
+            <button (click)="choose(mode)" type="button">{{mode==='Daily dispatch' ? 'Practice again' : mode==='Progressive groups' ? 'Next groups · '+level+' characters' : 'Next station'}}</button>
           }
         </form>
       }

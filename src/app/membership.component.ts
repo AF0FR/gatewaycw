@@ -14,9 +14,11 @@ interface Member {
 
 interface Dashboard extends Member {
   listed: boolean;
+  grid:string;
+  ranked:boolean;
   subscribed: boolean;
   sync: boolean;
-  attendance: {started:string; frequency:string}[];
+  attendance: {special:boolean; started:string; frequency:string}[];
 }
 
 @Component({
@@ -70,7 +72,7 @@ export class MembershipComponent {
 
   save(data: Dashboard) {
     this.busy = true;
-    this.http.put<Dashboard>(this.me, {listed:data.listed, subscribed:data.subscribed, sync:data.sync})
+    this.http.put<Dashboard>(this.me, {listed:data.listed, ranked:data.ranked, grid:data.listed ? data.grid?.trim().toUpperCase() : "", subscribed:data.subscribed, sync:data.sync})
       .pipe(finalize(() => this.busy = false)).subscribe({
         next: updated => { this.member = this.dashboard = updated; this.feedback = 'Preferences saved.'; },
         error: err => this.feedback = err.status === 401 ? 'Session expired. Sign in again.' : 'Preferences were not saved.'
@@ -138,6 +140,10 @@ export class MembershipComponent {
           }
         }
       });
+  }
+
+  eventTime(started:string) {
+    return new Date(started).toISOString().slice(0,16).replace('T',' ');
   }
 
   award = '';

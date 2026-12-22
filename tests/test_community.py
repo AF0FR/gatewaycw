@@ -115,13 +115,46 @@ class CommunityTests(unittest.TestCase):
             self.assertEqual(self.client.put(url, headers=self.operator, json=data).json()["number"], "0002")
         self.assertEqual(self.client.get(nets).json()[0]["count"], 1)
         self.assertEqual(len(self.client.get(self.base+"/me").json()["attendance"]), 1)
+        roster = url.replace("attendance","roster")
+        payload = {"calls":["K0ABC","k0abc","W1XYZ"]}
+        self.assertEqual(self.client.post(roster,json=payload).status_code,401)
+        preview = self.client.post(roster,json=payload,headers=self.operator).json()
+        self.assertEqual(preview["existing"],["K0ABC"])
+        self.assertEqual(preview["unknown"],["W1XYZ"])
+        special = url.replace("attendance","special?special=true")
+        self.assertEqual(self.client.put(special,headers=self.operator).status_code,200)
+        self.assertTrue(self.client.get(self.base+"/me").json()["attendance"][0]["special"])
+        public = self.base+"/participation"
+        self.assertEqual(self.client.get(public).json(),{"leaders":[],"grids":[]})
+        prefs = dict(listed=True,subscribed=False,grid="EM48",ranked=True)
+        self.client.put(self.base+"/me",json=prefs)
+        board = self.client.get(public).json()
+        self.assertEqual(board["leaders"][0]["rank"],1)
+        self.assertEqual(board["grids"],[{"grid":"EM48","count":1}])
+        self.client.put(self.base+"/me",json=dict(prefs,listed=False))
+        self.assertEqual(self.client.get(public).json(),{"leaders":[],"grids":[]})
         data["present"] = False
         self.client.put(url, headers=self.operator, json=data)
         self.assertEqual(self.client.get(self.base+"/me").json()["attendance"], [])
+        for added in [1,0]:
+            result = self.client.post(roster,json=dict(payload,commit=True),headers=self.operator)
+            self.assertEqual(result.json()["added"],added)
+
         publish(frequency="3.55")
         with community.get_connection() as conn:
             conn.execute("update gcw_nets set ended=now() where frequency='3.55'")
         self.assertEqual(len(self.client.get(nets).json()), 2)
+
+    def test_shifts(self):
+        url = self.base+"/shifts"
+        start = (datetime.now(UTC)+timedelta(days=1)).replace(minute=0,second=0,microsecond=0)
+        shift = dict(starts=start.isoformat(),callsign="K0ABC")
+        self.assertEqual(self.client.post(url,json=shift).status_code,401)
+        for status in [200,409]:
+            self.assertEqual(self.client.post(url,json=shift,headers=self.operator).status_code,status)
+        self.assertEqual(self.client.get(url).json()[0]["callsign"],"K0ABC")
+        self.client.delete(url,params=shift,headers=self.operator)
+        self.assertEqual(self.client.get(url).json(),[])
 
     def test_operator_roles_and_schedule(self):
         self.signup()

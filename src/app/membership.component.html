@@ -13,6 +13,13 @@
       <div class="dashboard">
         <h3>{{d.name}} · GCW #{{d.number}}</h3>
         <label class="opt-in"><input type="checkbox" [(ngModel)]="d.listed" [disabled]="busy"> List my name, call sign and GCW number in the public directory.</label>
+        @if (d.listed) {
+          <label>Public map square (optional, four characters such as EM48)
+            <input [(ngModel)]="d.grid" maxlength="4" [disabled]="busy" pattern="[a-rA-R]{2}[0-9]{2}" #grid="ngModel">
+          </label>
+          @if (grid.invalid) { <p>Enter two letters A–R and two digits or leave blank.</p> }
+          <label class="opt-in"><input type="checkbox" [(ngModel)]="d.ranked" [disabled]="busy"> Show my GCW number, call sign and attendance total on the public leaderboard.</label>
+        } @else { <p>Saving an unlisted profile clears map and leaderboard settings.</p> }
         <label class="opt-in"><input type="checkbox" [(ngModel)]="d.subscribed" [disabled]="busy"> Send me net and event announcements by email.</label>
         <label class="opt-in"><input type="checkbox" [(ngModel)]="d.sync" [disabled]="busy"> Sync future Morse scores across devices. Existing local practice stays on this device.</label>
         <button [disabled]="busy" (click)="save(d)">Save preferences</button>
@@ -29,8 +36,11 @@
           }
         </div>
         <details>
-          <summary>My check-ins ({{d.attendance.length}})</summary>
+          <summary>My check-ins and event certificates ({{d.attendance.length}})</summary>
           @for (n of d.attendance; track $index) {
+            @if (n.special) {
+              <button (click)="print('Telegraph Road special event · '+eventTime(n.started)+' UTC · '+n.frequency+' MHz')">Print special event certificate</button>
+            }
             <p>{{n.started | date:'MMM d, y · HH:mm':'UTC'}} UTC · {{n.frequency}} MHz</p>
           } @empty { <a routerLink="/nets">Find your first net →</a> }
         </details>

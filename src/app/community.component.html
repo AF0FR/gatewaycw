@@ -1,5 +1,5 @@
 @if (failed) {
-  <p role="status">Community records unavailable. <button (click)="load()">Retry</button></p>
+  <p role="status">Community records unavailable. <button [disabled]="busy" (click)="load()">Retry</button></p>
 } @else if (loading) {
   <p role="status">Loading…</p>
 } @else {
@@ -16,6 +16,41 @@
       </article>
     } @empty { <p>{{listings.length ? 'No matching members.' : 'No public listings yet.'}}</p> }
   }
+  @if (mode === 'directory') {
+    @if (board; as b) {
+      <h3>Member map</h3>
+      <p>Members per shared grid square · approximate areas only</p>
+      @if (b.grids.length) {
+        @defer (on viewport) {
+          <gcw-grid-map [grids]="b.grids" aria-label="Member grid squares" role="region"/>
+        } @placeholder { <div class="h-80">Loading map…</div> }
+        @for (cell of b.grids; track cell.grid) { <span>{{cell.grid}} ({{cell.count}}) </span> }
+      } @else { <p>No shared grid squares yet.</p> }
+      <h3>Net participation leaderboard</h3>
+      <p>All completed nets · members who opted in</p>
+      @for (m of b.leaders; track m.number) {
+        <article><b>Rank {{m.rank}}</b> · {{m.call}} GCW #{{m.number}} · {{m.total}} check-ins</article>
+      } @empty { <p>No public check-ins yet.</p> }
+    } @else { <p role="status">{{feedback}}</p> }
+  }
+  @if (mode === 'nets' || mode === 'operator') {
+    <h3>Net control shifts</h3>
+    <p>One hour per assignment · all times UTC</p>
+    @if (shifts) {
+      @for (s of shifts; track s.starts) {
+        <article>{{s.starts | date:'MMM d, y HH:mm':'UTC'}} · <b>{{s.callsign}}</b>
+          @if (mode==='operator') { <button [disabled]="busy" (click)="cancel(s)">Cancel shift</button> }
+        </article>
+      } @empty { <p>No upcoming assignments.</p> }
+    } @else { <p>Schedule unavailable.</p> }
+    @if (mode==='operator') {
+      <form ngNativeValidate (ngSubmit)="assign()">
+        <label>Start on the hour (UTC)<input required name="start" type="datetime-local" step="3600" [(ngModel)]="start"></label>
+        <label>Public operator call sign<input required name="call" pattern="[A-Za-z0-9]{1,16}" [(ngModel)]="call"></label>
+        <button [disabled]="busy">Assign shift</button>
+      </form>
+    }
+  }
   @if (mode === 'nets') {
     <small>Station log</small><h2>Past nets</h2>
     @for (n of nets; track n.id) {
@@ -28,12 +63,12 @@
   }
   @if (mode === 'operator') {
     <details open><summary>Member check-ins</summary>
-    <button (click)="load()">Refresh completed nets</button>
+    <button [disabled]="busy" (click)="load()">Refresh completed nets</button>
     @if (nets.length) {
       <form ngNativeValidate (ngSubmit)="attendance(true)">
         <p>Latest net · #{{nets[0].id}} · {{nets[0].frequency}} MHz</p>
       <label>Completed net
-          <select [disabled]="busy" name="net" [(ngModel)]="net" required>
+          <select [disabled]="busy" name="net" (ngModelChange)="preview=undefined" [(ngModel)]="net" required>
             @for (n of nets; track n.id) {
               <option [ngValue]="n.id">#{{n.id}} · {{n.started | date:'MMM d, y HH:mm':'UTC'}} UTC · {{n.frequency}} MHz · {{n.count}} recorded</option>
             }
@@ -45,6 +80,20 @@
         <button [disabled]="busy">Record attendance</button>
         <button type="button" [disabled]="busy || !member" (click)="attendance(false)">Remove attendance</button>
       </form>
+      @if (selected; as target) {
+        <button [disabled]="busy" (click)="toggleEvent(target)">{{target.special?'Remove':'Enable'}} Telegraph Road certificates for #{{target.id}}</button>
+        <h3>NetLogger import</h3>
+        <label>Paste the verified call sign column only, without headers (up to 500)
+          <textarea rows="4" [disabled]="busy" [(ngModel)]="roster" (ngModelChange)="preview=undefined"></textarea>
+        </label>
+        <button [disabled]="busy || !roster.trim()" (click)="importCalls()">Preview check-ins</button>
+        @if (preview; as r) {
+          <p>Add · {{r.pending.join(', ') || 'None'}}</p>
+          <p>Already recorded · {{r.existing.join(', ') || 'None'}}</p>
+          <p>Unmatched · {{r.unknown.join(', ') || 'None'}}</p>
+          <button [disabled]="busy || !r.pending.length" (click)="importCalls(true)">Confirm {{r.pending.length}} check-ins for net #{{target.id}}</button>
+        }
+      }
     } @else { <p>End a net to record participation.</p> }
     </details>
     <p role="status">{{feedback}}</p>
@@ -61,7 +110,7 @@
       <h3>Announcement email</h3>
       <p>{{q.pending}} pending · {{q.ready}} ready now · {{q.failed}} failed after eight tries</p>
       <button (click)="sendBatch()" [disabled]="busy || !q.ready">Process queue</button>
-      <button (click)="load()" [disabled]="busy">Refresh queue</button>
+      <button [disabled]="busy" (click)="load()" [disabled]="busy">Refresh queue</button>
     }
     </details>
     }

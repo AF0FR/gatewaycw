@@ -25,7 +25,19 @@ python -m uvicorn api.index:app --reload
 
 Run `npm start` in a second terminal. Open http://localhost:4200. The Angular dev server proxies /api to local port 8000. Static content, the map and Morse practice can run with just Angular.
 
-## Independent deployment
+## Community tools
+
+Run `python -m app.initialize` against an existing local database to add the community columns and shift table. Members can share a four-character grid square and opt into public attendance rankings independently while listed. Removing the listing clears both. The map displays counts by square. Rankings include completed nets only and share ranks for ties.
+
+Operators can assign one-hour UTC shifts on the hour. Assignments appear on Nets and do not start a net or grant operator access. For a completed net, paste the verified NetLogger call sign column, review matches and confirm the additions. Use individual check-ins for corrections. Mark Telegraph Road event nets explicitly to enable printable certificates under My check-ins. The listening log separately generates personal reception QSL images on the device.
+
+Progressive groups on Learn adds a character at 90% accuracy. The pool resets on leaving the page.
+
+## Deployment plan (deferred)
+
+Gateway CW will use dedicated Vercel hosting for Angular, Render for FastAPI and Neon for PostgreSQL. Before launch, adapt the current Vercel configuration to proxy /api to Render, verify cookies and scheduled mail delivery, and configure backend secrets on Render. Keep the public origin at https://gatewaycw.net.
+
+### Existing Vercel-only configuration (reference)
 
 1. Create a new Neon project for Gateway CW. Use its direct connection string with SSL in DATABASE_URL when running `python -m app.initialize` once per fresh database. This creates the activity, membership, verification, mail and announcement tables. No existing members or subscriptions are imported.
 2. Push this repository to its own remote and import it as a new Vercel project at the repository root. Use the Angular preset. vercel.json builds the frontend, routes /api requests to api/index.py and schedules mail retries.

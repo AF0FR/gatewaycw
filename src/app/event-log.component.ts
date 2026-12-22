@@ -18,9 +18,13 @@ const blank = ():Entry => ({time:'',frequency:'',call:'',message:''});
       <button>Save entry</button>
     </form>
     <p role="status">{{feedback}}</p>
+    @if (entries.length) {
+      <label>Listener call sign or initials for digital QSL cards<input maxlength="18" [(ngModel)]="listener"></label>
+    }
     @for (row of entries; track $index) {
       <div><b>{{row.call}} · {{row.frequency}} MHz</b> · {{row.time.replace('T',' ')}} UTC
-        <br>{{row.message}} <button type="button" (click)="remove($index)">Remove</button>
+        <br>{{row.message}}
+        <button type="button" [disabled]="!listener.trim()" (click)="card(row)">Download reception QSL</button> <button type="button" (click)="remove($index)">Remove</button>
       </div>
     }
     @if (entries.length) { <button (click)="print()">Print log or save PDF</button> }
@@ -35,7 +39,8 @@ const blank = ():Entry => ({time:'',frequency:'',call:'',message:''});
     button {padding:.55rem 1rem;color:white;background:#142f30;border-radius:4px;cursor:pointer}
     div {border-top:1px solid #416461;padding-top:1rem;overflow-wrap:anywhere;break-inside:avoid}
     div button {background:none;color:#943413;text-decoration:underline}
-    @media print {form,button,p {display:none}}
+    button:disabled {opacity:.55}
+    @media print {form,button,p,label {display:none}}
   `]
 })
 export class EventLogComponent {
@@ -60,6 +65,35 @@ export class EventLogComponent {
       localStorage.setItem(this.storage,JSON.stringify(this.entries));
       this.feedback = 'Log saved on this device.';
     } catch { this.feedback = 'Could not save locally. Print your log before leaving.'; }
+  }
+  listener = '';
+  card(row:Entry) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1400;
+    canvas.height = 900;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#faf5e9';
+    ctx.fillRect(0,0,1400,900);
+    ctx.strokeStyle = '#943413';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(32,32,1336,836);
+    ctx.textAlign = 'center';
+    const line = (text:string,y:number,font:string,color='#142f30') => {
+      ctx.fillStyle = color;
+      ctx.font = font;
+      ctx.fillText(text,700,y,1200);
+    };
+    line('G A T E W A Y   C W    /    S T .  L O U I S',135,'bold 34px monospace','#943413');
+    line('Telegraph Road',260,'bold 108px Georgia');
+    line('From Wire to Wireless   ·   Reception QSL',345,'italic 48px Georgia');
+    line(this.listener.trim().toUpperCase()+' heard '+row.call,505,'bold 72px monospace');
+    line(row.time.replace('T',' ')+' UTC   /   '+row.frequency+' MHz   /   CW',600,'40px monospace');
+    line('Personal listening report · One-way reception',785,'36px Georgia','#943413');
+    const link = document.createElement('a');
+    link.download = 'gatewaycw-reception.png';
+    link.href = canvas.toDataURL();
+    link.click();
   }
   print() { window.print(); }
 }
