@@ -3,9 +3,11 @@ export const milestones = [
   {year:'1789', title:'The King’s Trace', text:'A trail marked as a road carries travelers south from St. Louis. Telegraph crews later follow the route.', anchor:'trace', practice:'KINGS TRACE'},
   {year:'1844', title:'A message on paper', text:'A key pressed in Washington leaves marks on paper in Baltimore. Look beneath the marks for the written transcription.', anchor:'paper', practice:'WHAT HATH GOD WROUGHT'},
   {year:'1847', title:'Across the Mississippi', text:'A St. Louis letter describes the line reaching the opposite bank and the hope of a New Year’s greeting.', anchor:'letter', practice:'NEW YEAR GREETINGS'},
+  {year:'1849', title:'Building south', text:'Shaffner dates construction south of St. Louis to 1849 and 1850. The builders faced four major river crossings along the way.', anchor:'construction', practice:'BUILD THE LINE SOUTH'},
   {year:'1850', title:'The People’s Line', text:'The St. Louis to Cape Girardeau section opens in March. Dispatches reach New Orleans on the completed line in July.', anchor:'line', practice:'ST LOUIS TO NEW ORLEANS'},
   {year:'1853', title:'A network of stations', text:'Charles Barr maps telegraph stations and rates. Follow the Mississippi between St. Louis and New Orleans.', anchor:'rates', practice:'TELEGRAPH STATIONS'},
   {year:'1866', title:'An ocean crossing', text:'A lasting cable connection carries messages across the Atlantic.', anchor:'cable', practice:'ATLANTIC CABLE'},
+  {year:'1909', title:'A crossroads in Oakville', text:'A county plat marks Telegraph Road, two stores and a school near the junction of Baumgartner and Cliff Cave roads.', anchor:'oakville', practice:'OAKVILLE CROSSROADS'},
   {year:'1921', title:'Across the Atlantic by radio', text:'In Scotland, Paul Godley copies the signal of Connecticut amateur station 1BCG.', anchor:'radio', practice:'1BCG'},
   {year:'2027', title:'Telegraph Road returns to the air', text:'The planned special event invites operators to copy historical dispatches on the amateur bands.', anchor:'', practice:'CQ GCW GCW DE AF0FR K'}
 ];
@@ -62,3 +64,20 @@ export const records = [
     "url": "https://www.arrl.org/transatlantic"
   }
 ];
+
+export const shaffner = 'https://www.e-rara.ch/download/pdf/15681374.pdf#page=8';
+export const lemay = 'https://mostateparks.com/sites/mostateparks/files/Lemay%20PI%20Report.pdf';
+export const negatives = 'https://images.mohistory.org/files/derivatives/P0403/P0403_Series%206%20Job%20Index.pdf#page=45';
+export const plat = 'https://commons.wikimedia.org/wiki/File%3APlat_book_of_St._Louis_County%2C_Missouri_%28Page_45%29_%28McDermott_%26_Hayden%27s_Hanover_Heights_Add.%2C_on_Brannon_Tract_survey_1953%2C_in_Carondelet_Township%2C_44-6%3B_Oakville%2C_Carondelet_Twp._4_-_DPLA_-_f915609616ce0ce1af52dc10322ec2ff.jpg';
+collection.push(
+  {year:1909,kind:'County plat · page 45',title:'Oakville and Barrack Heights',author:'Northwest Publishing Company',file:'oakville-1909.jpg',source:plat,practice:'OAKVILLE TELEGRAPH ROAD',
+    detail:'Look at the lower left for Oakville. Follow Telegraph Road past the school to the store and saloon at Cliff Cave Road. The sheet includes separate plats at different scales. Missouri Historical Society via DPLA and Wikimedia Commons.'},
+  {year:1908,kind:'Photograph',title:'At the receiving tape',author:'Library of Congress',file:'barclay-1908.jpg',source:'https://www.loc.gov/pictures/item/2013647215/',practice:'MESSAGE RECEIVED',
+    detail:'Follow the strip of paper to the operator’s hand. These Barclay instruments show a later stage in telegraphy. The photograph is an equipment comparison, with no known connection to Oakville.'}
+);
+records.push(
+  {year:'1849–50',title:'Shaffner and the McAfees build south from St. Louis',desc:'Tal P. Shaffner · The Telegraph Manual, 1859, pp. 663–664',url:shaffner},
+  {year:'1909',title:'Oakville at Baumgartner and Cliff Cave roads',desc:'Plat book of St. Louis County · page 45',url:plat},
+  {year:'1961',title:'5500 block of Telegraph Road',desc:'Missouri Historical Society · job P0403-61339, index only',url:negatives},
+  {year:'Lemay',title:'An earlier alignment on Wachtel',desc:'Missouri State Parks · Lemay survey, search for Wachtel',url:lemay}
+);

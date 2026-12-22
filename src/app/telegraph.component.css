@@ -1,0 +1,23 @@
+:host {display:block;padding:clamp(2rem,5vw,5rem) max(6vw,(100% - 980px)/2);background:#f5ecd8}
+small {color:#943413;font:bold .83rem monospace;letter-spacing:.12em;text-transform:uppercase}
+h2 {font:bold clamp(2rem,4vw,3.6rem)/1 Georgia;letter-spacing:-.04em;margin:1rem 0}
+p {margin:1rem 0;max-width:75ch}
+.instrument {padding:clamp(.8rem,3vw,2rem);background:#142f30;color:#ffefd7;border:6px double #b78955;border-radius:.5rem}
+.stations {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;font:clamp(1rem,2.6vw,1.6rem) Georgia}
+span {font:.85rem monospace;color:#ffc38d}
+.line {stroke:#a4bdb0}
+.closed .line {stroke:#ffbd54}
+svg {width:100%}
+.strip {padding:.75rem 1rem;color:#142f30;background:#fff5dc;overflow-wrap:anywhere;border-inline:4px dotted #ab8756}
+code,strong {display:block;font:bold 1.2rem monospace;white-space:pre-wrap}
+code {color:#8f391e;letter-spacing:.08em}
+form {display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}
+label:first-child {flex:1 1 18rem;min-width:0}
+label {font-weight:600}
+input:not([type=checkbox]),select,button {display:block;background:white;border:1px solid #416461;border-radius:4px;padding:.6rem;width:100%}
+button {cursor:pointer;width:auto;background:#943413;color:white;padding-inline:1.4rem}
+button:disabled {opacity:.55}
+details {border-top:1px solid #142f3044;padding:1rem 0}
+summary {cursor:pointer;font:bold 1.35rem Georgia}
+a {text-decoration:underline}
+@media(max-width:600px){span {order:3;width:100%}}

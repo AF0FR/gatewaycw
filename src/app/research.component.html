@@ -1,0 +1,35 @@
+@if (credential()) {
+  <details #panel (toggle)="panel.open && load()">
+    <summary>Research submissions</summary>
+    <p>Submissions are private. Verify sources and permissions before sharing. Treat files as untrusted.</p>
+    <button [disabled]="busy" (click)="reviewed=!reviewed; load()">{{reviewed ? 'Show pending' : 'Show reviewed'}}</button>
+    <button [disabled]="busy" (click)="load()">Refresh</button>
+    <h3>{{reviewed ? 'Reviewed' : 'Pending'}} · {{leads.length}}</h3>
+    @for (lead of leads; track lead.id) {
+      <article>
+        <b>#{{lead.id}} · {{lead.submitted | date:'mediumDate'}} · {{lead.email}}</b>
+        <p>{{lead.context}}</p>
+        <p>Source · {{lead.source}}</p>
+        <p>Permission · {{lead.permission}}</p>
+        @if (lead.extension) { <button (click)="download(lead)">Download {{lead.extension}}</button> }
+        <button (click)="review(lead.id)">{{reviewed ? 'Reopen' : 'Mark reviewed'}}</button>
+      </article>
+    }
+  </details>
+} @else {
+  <p><a routerLink="/members" target="_blank" rel="noopener">Sign in through Members ↗</a> to send a private submission. Administrators can see your email to follow up. Nothing is published automatically.</p>
+  <form ngNativeValidate (ngSubmit)="submit(file)">
+    <label>What did you find? Include the place and approximate date.
+      <textarea required minlength="5" maxlength="2000" name="context" rows="4" [(ngModel)]="context"></textarea>
+    </label>
+    <label>Source or family collection<input required minlength="2" maxlength="300" name="source" [(ngModel)]="source"></label>
+    <label>What may we share? Include any required credit.
+      <input required minlength="2" maxlength="300" name="permission" [(ngModel)]="permission">
+    </label>
+    <label>Optional copy · JPEG, PNG or PDF up to 2 MiB
+      <input #file type="file" accept="image/jpeg,image/png,application/pdf">
+    </label>
+    <button [disabled]="busy">{{busy ? 'Sending…' : 'Send for review'}}</button>
+  </form>
+}
+<p role="status">{{feedback}}</p>

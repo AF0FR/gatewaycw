@@ -1,0 +1,58 @@
+<small>Working model · The People’s Line</small>
+<h2>Send a message down the wire</h2>
+<p>Press Send to work the key in St. Louis. Watch the contact close, then look for the moving arm and the paper record in Cape Girardeau.</p>
+<div class="instrument" [class.closed]="closed">
+  <div class="stations"><b>St. Louis</b><span role="status">{{status}}</span><b>Cape Girardeau</b></div>
+  <svg viewBox="0 0 660 184" role="img" aria-label="A key and battery connected by a wire on poles to a magnetic register">
+    <g fill="none" stroke="#b98444" stroke-width="4">
+      <path d="M55 148V167H569V141"/>
+      <path d="M42 109V63M69 109V63"/>
+      <path stroke="#ffe7af" stroke-width="8" d="M38 65H73"/>
+    </g>
+    <path class="line" d="M150 137V43Q182 54 220 32Q275 75 330 32Q385 75 440 32Q482 54 518 43V126" fill="none" stroke-width="4"/>
+    @for (x of [220,330,440]; track x) {
+      <g [attr.transform]="'translate('+x+' 0)'" stroke="#be9967" stroke-width="7">
+        <path d="M0 24V150M-23 45H23"/><rect x="-6" y="26" width="12" height="14" fill="#c7ded1" stroke="none"/>
+      </g>
+    }
+    <path fill="#af7040" d="M15 137H174V153H15ZM484 137H642V153H484Z"/>
+    <rect x="30" y="90" width="50" height="47" rx="4" fill="#bcd0bc"/>
+    <path d="M55 90V76H106V109M150 137V121" stroke="#e6ad63" stroke-width="7" fill="none"/>
+    <g [attr.transform]="closed ? 'rotate(14 106 109)' : null">
+      <rect x="88" y="104" width="88" height="9" rx="4" fill="#ebbc73"/>
+      <rect x="140" y="88" width="33" height="16" rx="6" fill="#f9e7c8"/>
+    </g>
+    <circle cx="106" cy="109" r="6" fill="#69411c"/>
+    <rect x="510" y="98" width="58" height="39" rx="6" fill="#be6638"/>
+    <path stroke="#ffce89" stroke-width="3" d="M519 99V137M529 99V137M539 99V137M549 99V137M559 99V137"/>
+    <path d="M579 137V80" stroke="#d7b06c" stroke-width="8"/>
+    <g [attr.transform]="closed ? 'rotate(-12 579 80)' : null">
+      <path d="M508 80H615V55" fill="none" stroke="#c8dace" stroke-width="8"/>
+    </g>
+    <rect x="590" y="43" width="60" height="8" fill="#fff1c5"/>
+    <circle cx="633" cy="47" r="15" fill="#ecc485"/>
+    <circle cx="633" cy="47" r="6" fill="#69411c"/>
+  </svg>
+  <div class="strip"><code>{{tape || '· · ·'}}</code><strong>{{received || 'Awaiting dispatch'}}</strong></div>
+</div>
+<form (ngSubmit)="send()">
+  <label>Message · letters and numbers<input [(ngModel)]="message" name="dispatch" maxlength="48" [disabled]="active"></label>
+  <label>Speed<select [(ngModel)]="speed" name="speed" [disabled]="active">
+    @for (n of [6,12,18,24]; track n) { <option [ngValue]="n">{{n}} WPM</option> }
+  </select></label>
+  <label><input type="checkbox" name="sound" [(ngModel)]="sound" [disabled]="active"> Clicks</label>
+  <button [disabled]="active || !text">Send</button><button type="button" [disabled]="!active" (click)="stop()">Stop</button>
+</form>
+<p>This model uses modern International Morse and adds a text transcription. American landline operators used a different code. The clicks represent the arm moving in and out. Nothing leaves your browser.</p>
+<details open><summary>What moves the arm?</summary>
+  <p>A battery supplies the current. Pressing the key completes the circuit. In the receiving register, current through a coil magnetizes an iron core. The magnet pulls a hinged arm toward it, pressing the other end against moving paper. Release the key and a spring returns the arm. A longer press makes a longer mark.</p>
+  <a [href]="manual+'#page=114'">See the register in the 1855 manual · page 114 ↗</a>
+</details>
+<details><summary>Why put glass on a pole?</summary>
+  <p>A wet post could carry some of the current into the ground. Repeat that loss over miles of posts and the distant magnet might barely move. Glass or porcelain supports separated the line wire from the wood.</p>
+  <a [href]="manual+'#page=28'">Read about line supports · page 28 ↗</a>
+</details>
+<details><summary>How could a wire survive underwater?</summary>
+  <p>The 1855 manual compares the Meramec cable to one at Paducah. The Paducah design wrapped an iron conductor in gutta-percha for insulation, then added protective fabric and iron armor. The manual gives the Meramec length but only a comparison for its construction.</p>
+  <a [href]="manual+'#page=49'">Examine the cable description · pages 49–50 ↗</a>
+</details>

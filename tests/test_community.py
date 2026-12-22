@@ -9,7 +9,7 @@ import psycopg
 from fastapi.testclient import TestClient
 
 from api.index import app
-from app.routes import community, gcw_log, membership
+from app.routes import community, gcw_log, membership, research
 
 
 @unittest.skipUnless(os.getenv("GCW_TEST_URL"), "Requires disposable PostgreSQL")
@@ -30,7 +30,7 @@ class CommunityTests(unittest.TestCase):
 
         self.addCleanup(cleanup)
         self.enterContext(patch.dict(os.environ, GCW_OPERATOR_KEY="operator"))
-        for module in (membership, gcw_log, community):
+        for module in (membership, gcw_log, community, research):
             self.enterContext(patch.object(module, "get_connection", lambda: psycopg.connect(
                 dsn, options="-c search_path=" + schema)))
             module.initialize()
@@ -175,3 +175,30 @@ class CommunityTests(unittest.TestCase):
         progress = self.client.get(url).json()["progress"]
         self.assertEqual((progress["attempts"],progress["total"],progress["best"]),(2,175,90))
         self.assertEqual(self.client.post(url,json=dict(attempt,number=3)).status_code,403)
+
+    def test_private_research_queue(self):
+        from base64 import b64encode
+        url = self.root + "/research"
+        pdf = b"%PDF-1.4\nexample"
+        data = dict(context="Oakville 1909", source="Family archive",
+                    permission="Do not publish", attachment=b64encode(pdf).decode())
+        self.assertEqual(self.client.post(url,json=data).status_code,401)
+        self.signup()
+        self.assertEqual(self.client.post(url,json=dict(data,attachment="YWJj")).status_code,422)
+        result = self.client.post(url,json=data)
+        self.assertEqual(result.status_code,201)
+        item = url + "/" + str(result.json()["id"])
+        with patch.dict(os.environ,GCW_OPERATOR_EMAILS="member@example.org"):
+            for path in (url,item+"/attachment"):
+                self.assertEqual(self.client.get(path,headers={"Authorization":"Session"}).status_code,403)
+        lead, = self.client.get(url,headers=self.operator).json()
+        self.assertEqual(lead["permission"],data["permission"])
+        download = self.client.get(item+"/attachment",headers=self.operator)
+        self.assertEqual(download.content,pdf)
+        self.assertIn("attachment",download.headers["content-disposition"])
+        self.client.put(item+"?reviewed=true",headers=self.operator)
+        self.assertEqual(self.client.get(url,headers=self.operator).json(),[])
+        self.assertEqual(len(self.client.get(url+"?reviewed=true",headers=self.operator).json()),1)
+        for _ in range(4):
+            self.assertEqual(self.client.post(url,json=data).status_code,201)
+        self.assertEqual(self.client.post(url,json=data).status_code,429)

@@ -1,3 +1,4 @@
+import { ResearchComponent } from './research.component';
 import { CommunityComponent } from './community.component';
 import { Component, DestroyRef, inject, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -18,7 +19,7 @@ interface Activity {
 @Component({
   standalone: true,
   selector: 'gcw-activity',
-  imports: [CommunityComponent, FormsModule, DatePipe],
+  imports: [ResearchComponent, CommunityComponent, FormsModule, DatePipe],
   templateUrl: './log.component.html',
   styleUrl: './log.component.css'
 })

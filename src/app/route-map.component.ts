@@ -1,4 +1,5 @@
 ﻿import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import {plat} from './collection';
 import * as L from 'leaflet';
 
 const trace = 'https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2';
@@ -33,7 +34,7 @@ const line = 'https://ldsgenealogy.com/MO/books/History-of-Saint-Louis-City-and-
 export class RouteMapComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvas!: ElementRef<HTMLElement>;
   map?: L.Map;
-  readonly oakville = {name:'Oakville', point:L.latLng(38.45,-90.32), note:'Telegraph Road preserves the name of the old wire route. We still need local records to locate individual poles.',source:trace};
+  readonly oakville = {name:'Oakville', point:L.latLng(38.474,-90.304), note:'A 1909 plat labels Telegraph Road at Cliff Cave Road and Baumgartner Road. We still need local records to locate individual poles.',source:plat};
   readonly meramec = {name:'Meramec River', point:L.latLng(38.3906,-90.3442), note:'In 1853 crews laid 1,600 feet of underwater cable near the mouth of the Meramec. The 1855 account leaves open how the first wire crossed in 1850.',source:cable};
   readonly cape = {name:'Cape Girardeau', point:L.latLng(37.306,-89.519), note:'Here the wire crossed the Mississippi into Illinois on tall masts. The route turned toward Paducah, Kentucky.',source:network};
   readonly corridor = [
@@ -52,7 +53,7 @@ export class RouteMapComponent implements AfterViewInit, OnDestroy {
     {name:'Clarksville', point:L.latLng(36.529,-87.36), note:'The line passed through Clarksville, Tennessee, before reaching Nashville.',source:network},
     {name:'Nashville', point:L.latLng(36.163,-86.782), note:'Here the St. Louis line joined other telegraph networks that carried messages south to New Orleans.',source:network}
   ];
-  readonly places = [...new Set([this.meramec,...this.wire,...this.road])];
+  readonly places = [...new Set([this.corridor[0],this.oakville,this.meramec,...this.wire,...this.road])];
   selected = this.meramec;
   ngAfterViewInit() {
     const map = this.map = L.map(this.canvas.nativeElement,{scrollWheelZoom:false});

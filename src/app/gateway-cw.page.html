@@ -69,7 +69,7 @@
       <h2>News travels by wire</h2>
       <p>On March 21, 1850, St. Louis and Cape Girardeau opened telegraph service. That stretch was the last northern link in Henry O’Reilly’s project to connect St. Louis to New Orleans.</p>
       <p>On July 27, dispatches passed between the two cities over the completed People’s Line. The name Telegraph Road still marks the wire’s passage through south St. Louis County.</p>
-      <a [href]="lineSource">History of Saint Louis City and County ↗</a>
+      <a routerLink="/history" fragment="construction">Who built the line? →</a> · <a [href]="lineSource">Read the city history ↗</a>
     </article>
   </section>
   <section id="crossing" class="feature">
@@ -78,7 +78,8 @@
     </div>
     <div>
       <p>An 1855 manual records 1,600 feet of underwater cable laid in 1853 where the Meramec meets the Mississippi. How did the wire cross three years earlier? The manual leaves that question open.</p>
-      <a [href]="cableSource">Read the cable inventory · page 50 ↗</a>
+      <div class="actions"><a [href]="cableSource">Read the cable inventory · page 50 ↗</a>
+        <a routerLink="/history" fragment="instrument">Operate the telegraph →</a></div>
     </div>
     @defer (on viewport) {
       <gcw-route-map />
@@ -87,10 +88,10 @@
     }
   </section>
   <section class="feature artifact">
-    <a routerLink="/archive"><img loading="lazy" src="assets/gatewaycw/barr-1853.jpg" alt="Charles Barr’s 1853 map of telegraph stations"></a>
-    <div><small>04 / From the archive</small><h2>Help locate the poles</h2>
-      <p>Charles Barr’s 1853 map shows stations across the network. To locate individual poles along Telegraph Road in Oakville, we need local evidence. Do you have a dated photograph, survey or deed?</p>
-      <div class="actions"><a routerLink="/archive">Inspect the map →</a><a routerLink="/archive" fragment="archive">Share a lead →</a></div>
+    <a routerLink="/history" fragment="oakville" class="plat-detail"><img loading="lazy" width="5366" height="7272" src="assets/gatewaycw/oakville-1909.jpg" alt="Oakville detail from the 1909 county plat showing Telegraph Road and Cliff Cave Road"></a>
+    <div><small>04 / From the archive</small><h2>A crossroads in Oakville</h2>
+      <p>A 1909 plat puts a store and saloon on Telegraph Road at Cliff Cave Road. Compare that corner with today’s map, then help us look for evidence of the earlier poles.</p>
+      <div class="actions"><a routerLink="/history" fragment="oakville">Compare Oakville maps →</a><a routerLink="/archive" fragment="archive">Share a lead →</a></div>
     </div>
   </section>
   <section class="feature radio">
@@ -101,7 +102,16 @@
     </div>
     <div><gcw-activity #homeNet (practice)="loadDispatch($event)" /><a class="schedule-link" routerLink="/nets">Schedule and check-in instructions →</a></div>
   </section>
-  <div class="daily"><a routerLink="/learn" [state]="{daily:true}">Daily dispatch · Copy today’s Morse challenge →</a></div>
+  <section class="dispatch">
+    <div><small>Today’s field note · {{dispatch.year}}</small><h3>{{dispatch.title}}</h3>
+      <p>{{dispatch.text}}</p>
+      <a [routerLink]="dispatch.anchor ? '/history' : '/events'" [fragment]="dispatch.anchor">Read the story →</a>
+    </div>
+    <div><small>Morse practice</small><h3>{{dispatch.practice}}</h3>
+      <div class="actions"><button (click)="loadDispatch(dispatch.practice)">Open in Morse player →</button>
+      <a routerLink="/learn" [state]="{daily:true}">Daily challenge →</a></div>
+    </div>
+  </section>
   <gcw-community class="bulletins" />
   <section class="feature">
     <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
@@ -182,6 +192,12 @@
   </section>
 }
 @case ('history') {
+  <div class="chapters" role="navigation" aria-label="Telegraph Road chapters">
+    @for (chapter of chapters; track chapter[0]) {
+      <a routerLink="/history" [fragment]="chapter[0]">{{chapter[1]}}</a>
+    }
+    <a routerLink="/archive">Historical archive ↗</a>
+  </div>
   <section class="timeline">
     <div><small>Interactive timeline · 1776–2027</small><h2>Telegraph Road through time</h2></div>
     <div class="choices">
@@ -234,12 +250,29 @@
       <p>The name preserves a clue. Where exactly did the wire run through Oakville? A dated photograph, survey or property record could help locate a stretch of the line.</p>
     </div>
     <article>
+      <h3 id="construction">Who built it?</h3>
+      <p>Henry O’Reilly directed the project. In his 1859 manual, Tal P. Shaffner names himself and the McAfees as builders of the line running south from St. Louis in 1849–50. His account describes the work at the rivers. We still need records naming the crew that dug the postholes in Oakville.</p>
+      <a [href]="builderSource">Shaffner’s construction account · pp. 663–664 ↗</a>
       <h3>March 21 · St. Louis to Cape Girardeau</h3>
       <p>A history of St. Louis records the opening of service between these two Missouri river towns. It describes this section as the last northern link in a longer project to reach New Orleans.</p>
       <h3 id="line">July 27 · The People’s Line</h3>
       <p>The same account dates completion of Henry O’Reilly’s St. Louis–New Orleans line to July 27, 1850. Dispatches traveled between the cities that day. The distinction matters because news from Louisiana had already reached St. Louis over other connections.</p>
       <a href="https://ldsgenealogy.com/MO/books/History-of-Saint-Louis-City-and-County-from-the-earliest-periods-to-the-present-day-including-biographical-sketches-of-representative-men-part-96.htm">Read History of Saint Louis City and County, part 96 ↗</a>
     </article>
+    <article id="meramec">
+      <small>The Meramec · 1853</small>
+      <h3>Three years after opening</h3>
+      <p>An 1855 inventory credits Shaffner with laying 1,600 feet of cable near the mouth of the Meramec in 1853. Look for the spelling “Merimmac” in the list. That date leaves three years between the opening of service and the recorded cable.</p>
+      <div class="actions"><a [href]="cableSource">Read the cable inventory · page 50 ↗</a>
+        <a routerLink="/history" fragment="instrument">Operate the telegraph →</a></div>
+    </article>
+    <article>
+      <small>The Mississippi · Cape Girardeau</small>
+      <h3>How high could a wire go?</h3>
+      <p>At Cape Girardeau the builders suspended wire over a span of 2,980 feet. Shaffner gives the Missouri mast’s height as 205 feet on a bank 110 feet above water. His account describes this particular crossing. We cannot assume the same design at the Meramec.</p>
+      <a [href]="builderSource">See the mast measurements ↗</a>
+    </article>
+    <div id="route" class="col-span-full"><h2>Trace the river crossings</h2><p>Choose a town to read its source note. The lines show a general corridor between modern places.</p></div>
     @defer (on viewport) {
       <gcw-route-map />
     } @placeholder {
@@ -266,6 +299,27 @@
       </div>
       <figcaption><a href="https://www.loc.gov/item/2006690475/">Saint Louis, MO. in 1855 ↗</a> · Leopold Gast &amp; Brother, Library of Congress. Look for the locomotives, wagons and steamboats in this two-part lithograph. Each could carry a letter. Five years before this scene, a message could already reach New Orleans without boarding any of them.</figcaption>
     </figure>
+  </section>
+  <section id="oakville" #oakvilleIntro class="origin">
+    <article>
+      <small>Then and now · 1909</small><h2>Oakville at the crossroads</h2>
+      <p>Find the two stores at the bottom of the Oakville plat. Follow Baumgartner Road east across Telegraph Road. On the other side the label changes to Cliff Cave Road. Walk north on paper past the parsonage to the school.</p>
+      <p>Pan and zoom each map independently. The plat documents the road name by 1909. Its property lines do not locate telegraph poles or establish when the name became official.</p>
+    </article>
+    <article>
+      <small>Farther north · Lemay</small><h3>The road moved</h3>
+      <p>Near the River des Peres, an older section of Telegraph Road took the name Wachtel. A Lemay survey describes how the route shifted to meet Lemay Ferry Road farther south. Following today’s street signs alone would miss this part of the old road.</p>
+      <a [href]="lemaySource">Lemay survey · search for Wachtel ↗</a>
+    </article>
+    @defer (on viewport(oakvilleIntro)) {
+      <gcw-oakville />
+    } @placeholder { <div class="col-span-full min-h-[480px]">Loading the Oakville comparison…</div> }
+  </section>
+  <div id="instrument">
+    @defer (on viewport) { <gcw-telegraph [manual]="manual" /> }
+    @placeholder { <div class="min-h-[400px]">Loading the working telegraph…</div> }
+  </div>
+  <section>
     <div><small>1921 · Amateur radio</small><h2 id="radio">Across the Atlantic by radio</h2>
       <p>In December 1921, amateur operator Paul Godley listened in Scotland for stations transmitting from North America. Among the signals he copied was 1BCG in Connecticut. The operators could now send code across the Atlantic without a cable between them.</p>
     </div>
@@ -275,19 +329,34 @@
       <a href="https://www.arrl.org/transatlantic">ARRL · The amateur transatlantic tests ↗</a>
     </article>
   </section>
+  <section id="questions" class="records">
+    <div><small>Open research · South County</small><h2>What remains to be found?</h2>
+      <p>One lead survives in a photographer’s job index. On October 23, 1961, someone photographed the 5500 block of Telegraph Road. The index lists twelve negatives. We have yet to inspect the frames.</p>
+      <a [href]="photoIndex">Missouri Historical Society · P0403-61339 ↗</a>
+    </div>
+    <div>
+      <article><h3>Where did the poles stand?</h3><p>A dated survey, easement or roadside image identifying the line could tie a pole to a specific lot.</p></article>
+      <article><h3>How did the wire cross in 1850?</h3><p>A repair bill, newspaper notice or contractor’s ledger dated before the 1853 cable could narrow the possibilities.</p></article>
+      <article><h3>Was there an Oakville office?</h3><p>Look for a station list, a tariff sheet or a telegram with an Oakville office heading. The presence of a passing wire alone cannot establish an office.</p></article>
+      <article><h3>When did the line come down?</h3><p>We need maintenance records or a dated account of removal. A later photograph of utility poles alone cannot identify the wires.</p></article>
+      <a routerLink="/archive" fragment="archive">Submit a lead for review →</a>
+    </div>
+  </section>
 }
 @case ('learn') {
   <gcw-trainer id="learn" />
 }
 @case ('archive') {
   <section class="exhibit">
-    <div><small>Reading room · Library of Congress</small>
+    <div><small>Reading room · Maps, photographs and paper tape</small>
       <h2>Explore the archive</h2>
-      <p>Choose a record to inspect. All four scans open here at adjustable magnification.</p>
+      <p>Choose a record to inspect. Zoom in to compare details across the collection.</p>
     </div>
-    <div class="choices">
+    <p>Start with the 1909 Oakville plat. For a close look at the crossroads, <a routerLink="/history" fragment="oakville">compare it with today’s street map →</a></p>
+    <div class="gallery col-span-full">
       @for (item of collection; track item.file) {
         <button [attr.aria-pressed]="item === artifact" (click)="artifact=item; zoom=100; viewer.scrollTo(0,0)">
+          <img loading="lazy" [src]="'assets/gatewaycw/'+item.file" alt="">
           {{item.year}} · {{item.title}}
         </button>
       }
@@ -303,7 +372,7 @@
       </div>
       <figcaption>{{artifact.detail}}</figcaption>
       <div class="actions">
-        <a [href]="artifact.source">Library of Congress record ↗</a>
+        <a [href]="artifact.source">Source and credits ↗</a>
         <a [href]="'assets/gatewaycw/'+artifact.file">Full image ↗</a>
         <button (click)="loadDispatch(artifact.practice)">Try a related Morse phrase →</button>
       </div>
@@ -329,6 +398,7 @@
     <div><small>04 / Community archive</small><h2>Help trace the line</h2></div>
     <article>
       <p>Have a Telegraph Road photo, map or family story? Tell us its source, approximate date and what we may share. Keep the original.</p>
+      @defer (on viewport) { <gcw-research /> } @placeholder { <div class="min-h-96">Research submissions</div> }
       <a href="mailto:af0fr.radio@gmail.com?subject=Telegraph%20Road%20archive">Email a research lead ↗</a>
       <p>For corrections, include the passage and your source. To volunteer, share your call sign, preferred band and availability.</p>
       <a href="mailto:af0fr.radio@gmail.com?subject=Gateway%20CW%20correction">Suggest a correction ↗</a> ·
@@ -347,6 +417,7 @@
     <article>
       <h2>Privacy</h2>
       <p>Gateway CW stores your member number, name, email, optional call sign, preferences and recorded check-ins. Listing your name, number and call sign is optional. Change your directory and email preferences in <a routerLink="/members">Members</a>.</p>
+      <p>Research submissions include your source notes, permissions and optional attachment. Administrators can see your email and review the material privately. Contact us to request removal.</p>
       <p>Sign-in uses a seven-day session cookie. We temporarily retain a digest of the requesting network address for rate limits. Operator actions are logged with the member number.</p>
       <p>The listening log and local Morse scores stay in this browser. If you enable sync, we store score totals, best score and latest daily result with your membership. We do not upload your practice text.</p>
       <p>The interactive map loads tiles from OpenStreetMap. Your browser connects to the tile service when the map loads.</p>

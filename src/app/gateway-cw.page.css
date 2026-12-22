@@ -169,3 +169,16 @@ button.ical {background:transparent;color:#943413;text-decoration:underline;padd
   .wire-dates {font-size:.85rem;padding:1rem 3vw}
   .wire-dates b {display:block;margin:0}
 }
+.chapters {display:flex;flex-wrap:wrap;gap:.65rem 1.5rem;padding:1.4rem max(6vw,(100% - 1120px)/2);font-size:.94rem;font-weight:650;background:#142f30;color:#fff1cf}
+.chapters a:hover {color:#ffc38d}
+.dispatch {background:#142f30;color:#fff1cf;align-items:center;padding-block:2.8rem}
+.dispatch small,.dispatch a:hover {color:#ffc38d}
+.dispatch h3,#history h3 {margin:1rem 0}
+.gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.gallery button {margin:0;padding:.6rem;text-align:left;color:#142f30;border:1px solid #416461;background:#fffaf0;line-height:1.45}
+.gallery img {aspect-ratio:2.2;width:100%;object-fit:cover;margin-bottom:.7rem}
+.gallery button:is(:hover,[aria-pressed=true]) {background:#142f30;color:#fffaf0}
+#history :is(h2,h3,article),#instrument,#route {scroll-margin-top:1.25rem}
+@media(max-width:700px){.gallery {grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.chapters {display:grid;grid-template-columns:1fr 1fr;gap:.7rem}}
+.plat-detail {display:block;min-width:0;aspect-ratio:1.15;overflow:hidden;border:6px double #795134;background:#f5ecd8}
+.feature .plat-detail img {width:280%;max-width:none;height:auto;aspect-ratio:auto;border:0;transform:translate(-10%,-60%)}

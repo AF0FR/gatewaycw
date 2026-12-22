@@ -87,4 +87,5 @@
     </details>
   }
   <gcw-community mode="operator" [manager]="manager" [credential]="credential" />
+  @if (manager) { @defer { <gcw-research [credential]="credential" /> } }
 }

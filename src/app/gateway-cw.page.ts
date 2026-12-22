@@ -1,3 +1,4 @@
+import { ResearchComponent } from './research.component';
 import {HttpClient} from '@angular/common/http';
 import { CommunityComponent } from './community.component';
 import { ActivityComponent } from './log.component';
@@ -13,11 +14,13 @@ import { Meta, Title } from '@angular/platform-browser';
 
 import { TrainerComponent } from './trainer.component';
 import { EventLogComponent } from './event-log.component';
-import { collection, milestones, records } from './collection';
+import { OakvilleComponent } from './oakville.component';
+import { TelegraphComponent } from './telegraph.component';
+import { collection, milestones, records, shaffner, lemay, negatives } from './collection';
 
 @Component({
   standalone: true,
-  imports: [TrainerComponent, EventLogComponent, CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
+  imports: [ResearchComponent, OakvilleComponent, TelegraphComponent, TrainerComponent, EventLogComponent, CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
   templateUrl: './gateway-cw.page.html',
   styleUrl: './gateway-cw.page.css'
 })
@@ -36,8 +39,18 @@ export class GatewayCwPage {
   stats?: {members:number; nets:number};
   readonly lineSource = records.find(r => r.year === '1850')!.url;
   readonly cableSource = records.find(r => r.year === '1853')!.url;
+  readonly manual = this.cableSource.split('#')[0];
+  readonly builderSource = shaffner;
+  readonly lemaySource = lemay;
+  readonly photoIndex = negatives;
+  readonly chapters = [
+    ['trace','The King’s Trace'],['construction','Building the line'],['line','The People’s Line'],
+    ['meramec','The Meramec'],['route','Route map'],['oakville','Oakville then and now'],
+    ['instrument','Working telegraph'],['radio','Amateur radio'],['questions','Research questions']
+  ];
   readonly milestones = milestones;
-  selected = milestones[4];
+  selected = milestones.find(m => m.year === '1850')!;
+  readonly dispatch = milestones[Math.floor(Date.now()/86400000) % milestones.length];
   readonly collection = collection;
   artifact = collection[1];
   zoom = 100;

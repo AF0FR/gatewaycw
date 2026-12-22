@@ -61,7 +61,7 @@ Run `python -m app.initialize` against each dedicated database before deploying 
 
 - **Practice** — /learn uses Web Audio for International Morse. Set character speed, effective Farnsworth speed and pitch. The copy drills score normalized letters, digits and word spaces using edit distance. Generated call signs and net exchanges are for listening practice only. Focus the straight key and hold Space, or hold the key on a touchscreen. The decoder uses character speed to distinguish dots, dashes and pauses.
 - **Daily dispatch** — The homepage links to a rotating set of 14 history-inspired practice messages. The first graded attempt each UTC day counts toward statistics. Replays are available. By default scores use local storage. Members can opt in to sync future results in /members. Only aggregate progress and the latest daily result are saved to the account. Turning sync off preserves the previous account totals. Practice does not affect attendance awards.
-- **History and archive** — /history connects nine milestones to the original accounts and related Morse exercises. /archive includes zoom controls, Library of Congress links and a searchable research catalog. Source data lives in src/app/collection.ts.
+- **History and archive** — /history connects eleven milestones to the original accounts and related Morse exercises. /archive includes zoom controls, Library of Congress links and a searchable research catalog. Source data lives in src/app/collection.ts.
 - **Special event** — /events includes a check-in simulation and a printable listening log. Enter UTC date and time manually. The log persists only in the current browser on this origin. Print it before clearing browser data. Official check-ins remain in NetLogger.
 
 ## Verification
@@ -76,3 +76,14 @@ GCW_TEST_URL='postgresql://user:password@localhost/gcw_test' python -m unittest 
 ## Release checks
 
 GitHub Actions builds the frontend and tests the scheduler, Morse timing and FastAPI routes using an isolated PostgreSQL instance. Before promoting a database change, snapshot the target database, rehearse initialization on a separate branch and verify the API and member sign-in there. If a rollback is needed, restore the snapshot to a separate branch, check memberships and attendance, and switch the deployment database URL only after validation.
+
+## Telegraph Road research
+
+The history chapter links use /history#construction, #meramec, #route, #oakville, #instrument and #questions. Keep comparisons at the correct scale. The two Oakville maps pan independently. The historic plate is a collection of insets with different scales and cannot be treated as a surveyed overlay. Its original full-resolution image loads when the comparison comes into view. The working model uses International Morse, a simulated register and synthesized clicks.
+
+- [Tal P. Shaffner, The Telegraph Manual, 1859, pp. 663–664](https://www.e-rara.ch/download/pdf/15681374.pdf#page=8) names the builders and describes major river crossings.
+- [Oakville plat, 1909, p. 45](https://commons.wikimedia.org/wiki/File%3APlat_book_of_St._Louis_County%2C_Missouri_%28Page_45%29_%28McDermott_%26_Hayden%27s_Hanover_Heights_Add.%2C_on_Brannon_Tract_survey_1953%2C_in_Carondelet_Township%2C_44-6%3B_Oakville%2C_Carondelet_Twp._4_-_DPLA_-_f915609616ce0ce1af52dc10322ec2ff.jpg) by Northwest Publishing Company, Missouri Historical Society via DPLA and Wikimedia Commons. No copyright in the United States according to the catalog. Stored as oakville-1909.jpg.
+- [Barclay instruments, 1908](https://www.loc.gov/pictures/item/2013647215/), Library of Congress, LC-USZ62-37570. No known restrictions on publication. Stored as barclay-1908.jpg.
+- [1961 photo job index](https://images.mohistory.org/files/derivatives/P0403/P0403_Series%206%20Job%20Index.pdf#page=45) is a research lead only. The 12 negatives have not been examined.
+
+Run `python -m app.initialize` before deploying to add gcw_leads. Signed-in members can submit notes and an optional JPEG, PNG or PDF up to 2 MiB at /archive#archive, limited to five submissions per 24 hours. Files are stored in the dedicated database. Only administrators can list or download leads in /admin. The API checks size and file signature only. Treat downloads as untrusted and scan them before opening. Marking a lead reviewed keeps it private. Verify provenance, permission and requested credit before adding any record to the curated collection.

@@ -4,12 +4,13 @@ import secrets
 
 from fastapi import FastAPI, Header, HTTPException, Response
 
-from app.routes import community, gcw_log, membership
+from app.routes import community, gcw_log, membership, research
 
 app = FastAPI(title="Gateway CW", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(gcw_log.router, prefix="/api")
 app.include_router(membership.router, prefix="/api")
 app.include_router(community.router, prefix="/api")
+app.include_router(research.router, prefix="/api")
 
 
 @app.middleware("http")
