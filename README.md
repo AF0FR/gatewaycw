@@ -51,9 +51,16 @@ Run `python -m app.initialize` against each dedicated database before deploying 
 - **Awards** — At /admin, refresh completed nets, select the correct session and use NetLogger records to enter each verified call sign or GCW number. Repeat entries count once. Remove erroneous entries with the same identifier. Members earn dashboard badges at 1, 5 and 10 distinct nets. The public history shows aggregate member counts.
 - **Announcements** — Publish from /admin to the homepage. Email is optional and requires confirmation. Publishing queues current subscribers and starts a batch of up to ten. Refresh the queue and use Send next 10 for larger lists. The daily mail job also attempts one batch. Failed messages become eligible after 15 minutes and stop retrying after eight attempts. Unsubscribing or withdrawing a notice cancels queued deliveries. Sent messages cannot be recalled.
 
+## Education and history
+
+- **Practice** — /learn uses Web Audio for International Morse. Set character speed, effective Farnsworth speed and pitch. The copy drills score normalized letters, digits and word spaces using edit distance. Generated call signs and net exchanges are for listening practice only. Focus the straight key and hold Space, or hold the key on a touchscreen. The decoder uses character speed to distinguish dots, dashes and pauses.
+- **Daily dispatch** — The homepage links to a rotating set of 14 history-inspired practice messages. The first graded attempt each UTC day counts toward statistics. Replays are available. Scores and totals use browser local storage and do not affect member awards.
+- **History and archive** — /history connects nine milestones to the original accounts and related Morse exercises. /archive includes zoom controls, Library of Congress links and a searchable research catalog. Source data lives in src/app/collection.ts.
+- **Special event** — /events includes a check-in simulation and a printable listening log. Enter UTC date and time manually. The log persists only in the current browser on this origin. Print it before clearing browser data. Official check-ins remain in NetLogger.
+
 ## Verification
 
-Run `npm run build` and `node --experimental-strip-types --test tests/schedule.test.mjs`. Install test dependencies with `python -m pip install -r tests/requirements.txt`. In the activated Python environment run the following with a disposable direct PostgreSQL URL. Integration tests create and remove isolated schemas and mock email delivery. Without GCW_TEST_URL only validation and operator tests run.
+Run `npm run build` and `node --experimental-strip-types --test tests/*.test.mjs`. Install test dependencies with `python -m pip install -r tests/requirements.txt`. In the activated Python environment run the following with a disposable direct PostgreSQL URL. Integration tests create and remove isolated schemas and mock email delivery. Without GCW_TEST_URL only validation and operator tests run.
 
 ```sh
 GCW_TEST_URL='postgresql://user:password@localhost/gcw_test' python -m unittest discover -s tests -v

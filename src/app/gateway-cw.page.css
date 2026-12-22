@@ -41,13 +41,11 @@ button,.button {display:inline-block;background:#a43e1d;color:white;padding:.85r
 button:hover,.button:hover {background:#752c15;color:white}
 button:disabled {opacity:.55;cursor:default}
 button+button {margin-left:.5rem}
-#learn,footer {background:#142f30;color:#faf5e9}
-#learn small,footer a:hover {color:#ffc38d}
-#learn form {background:#faf5e9;color:#142f30;padding:clamp(1rem,3vw,3rem);border-radius:6px}
+footer {background:#142f30;color:#faf5e9}
+footer a:hover {color:#ffc38d}
 label {display:block;font-weight:600;margin:1rem 0}
 input {display:block;width:100%;accent-color:#a43e1d;margin-top:.6rem}
 input:not([type=range]) {background:white;padding:.65rem;border:1px solid #758382;border-radius:3px}
-output {display:block;overflow-wrap:anywhere;font:bold 1.35rem monospace;color:#943413}
 @media(max-width:800px){
   header {gap:.75rem}
   header strong {font-size:clamp(1.2rem,5.6vw,1.6rem)}
@@ -124,3 +122,25 @@ nav .active {text-decoration:underline;text-underline-offset:6px}
 @media print {header,footer,.sr-only {display:none}}
 button.ical {background:transparent;color:#943413;text-decoration:underline;padding:.75rem 0}
 .bulletins:not(:empty) {padding:2rem max(6vw,(100% - 1120px)/2);border-bottom:1px solid #142f3040}
+.daily {text-align:center;background:#142f30;color:#ffdeb1;padding:1.1rem 6vw;font-weight:650}
+.daily a:hover {color:white}
+.timeline,.exhibit {gap:2rem;align-items:center}
+.timeline article {grid-column:1/-1;background:#f5ecd8;border-left:4px solid #943413;padding:clamp(1rem,4vw,3rem)}
+.timeline h3 {margin-top:.7rem}
+.choices {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.choices button {background:transparent;color:#142f30;border:1px solid;padding:.75rem;margin:0}
+.choices button:is(:hover,[aria-pressed=true]) {background:#142f30;color:#faf5e9}
+.exhibit .choices {grid-template-columns:1fr}
+.exhibit .choices button {text-align:left}
+.exhibit figure {min-width:0}
+.viewer {max-height:60vh;overflow:auto;border:5px double #795134;background:#eee2cb}
+.viewer img {max-width:none;cursor:auto}
+.exhibit .actions {margin-top:1rem}
+@media print {
+  #net:has(gcw-event-log) > :not(gcw-event-log) {display:none}
+  #net:has(gcw-event-log) {display:block;padding:0}
+}
+.records {background:#f5ecd8}
+.records article {padding:1rem 0;border-top:1px solid #142f3044}
+.records a {display:block;font-weight:650;margin:.25rem 0}
+.records article div {font-size:.95rem}

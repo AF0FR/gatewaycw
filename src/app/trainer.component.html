@@ -1,0 +1,77 @@
+<small>Practice room · International Morse</small>
+<h2>Listen for the rhythm</h2>
+<nav aria-label="Practice modes">
+  @for (item of modes; track item) {
+    <button [attr.aria-pressed]="mode===item" (click)="choose(item)">{{item}}</button>
+  }
+</nav>
+<div class="bench">
+  <article>
+    @if (mode === 'Straight key') {
+      <h3>Send by hand</h3>
+      <p>Hold the brass key, or focus it and hold Space. Try E (one dot) and T (one dash). Pause three dots between letters and seven between words.</p>
+      <button class="key" [class.down]="pressing" (pointerdown)="down($event)" (pointerup)="up()" (lostpointercapture)="up()" (pointercancel)="up()" (keydown)="down($event)" (keyup.space)="up()" (blur)="up()" (contextmenu)="$event.preventDefault()">Hold to send</button>
+      <output aria-live="polite">{{sent}}{{marks || (sent ? '' : '…')}}</output>
+      <button (click)="clearKey()">Clear</button>
+    } @else {
+      @if (mode === 'Player') {
+        <label>Text to play<input maxlength="300" [(ngModel)]="message" (ngModelChange)="stop()" name="text"></label>
+        <output>{{encode(message) || 'Enter letters or numbers'}}</output>
+      } @else if (mode === 'Daily dispatch') {
+        <h3>{{today.date}} · UTC</h3>
+        <p>Copy the whole message. These practice texts draw on local history. The first score of the day counts.</p>
+        @if (progress.day === today.date) { <b>Today’s recorded score · {{progress.score}}%</b> }
+      } @else {
+        <h3>{{mode}}</h3>
+        <p>{{mode === 'Call signs' ? 'Copy the generated call sign.' : 'Listen for CQ GCW. Copy only the station after DE. The simulated operator repeats the call before inviting check-ins.'}}</p>
+      }
+      <div class="row">
+        <button class="primary" [disabled]="playing || (mode==='Player' && !clean(message))" (click)="play(mode==='Player' ? message : prompt)">{{heard ? 'Replay' : '▶ Play code'}}</button>
+        <button (click)="stop()" [disabled]="!playing">Stop</button>
+      </div>
+      @if (mode !== 'Player') {
+        <form (ngSubmit)="check()">
+          <label>Your copy<input name="copy" autocomplete="off" maxlength="120" [disabled]="result!==undefined" [(ngModel)]="copy"></label>
+          @if (result === undefined) {
+            <button [disabled]="!heard || !clean(copy)">Check answer</button>
+          } @else {
+            <p role="status"><b>{{result}}% accuracy</b> · {{answer}}</p>
+            <output>{{encode(answer)}}</output>
+            @if (mode === 'Net practice') {
+              <p>At QNI K, send your call once and wait for acknowledgment. Hear both sides below. No signal goes on air.</p>
+              <label>Your practice call<input name="station" [(ngModel)]="station" maxlength="12" placeholder="e.g. W1ABC"></label>
+              <button type="button" [disabled]="!checkIn || playing" (click)="play(checkIn, true)">Hear check-in and reply</button>
+            }
+            <button (click)="choose(mode)" type="button">{{mode==='Daily dispatch' ? 'Practice again' : 'Next station'}}</button>
+          }
+        </form>
+      }
+    }
+    <p role="status">{{error}}</p>
+  </article>
+  <aside>
+    <h3>Key settings</h3>
+    <label>Character speed · {{speed}} WPM
+      <input type="range" min="5" max="35" [(ngModel)]="speed" (ngModelChange)="spacing = spacing > speed ? speed : spacing" [disabled]="playing || pressing">
+    </label>
+    @if (mode !== 'Straight key') {
+      <label>Farnsworth speed · {{spacing}} WPM
+        <input type="range" min="5" [max]="speed" [(ngModel)]="spacing" [disabled]="playing">
+      </label>
+      <p>Lower the second speed to stretch the gaps between letters and words.</p>
+    }
+    <label>Pitch · {{pitch}} Hz<input type="range" min="350" max="950" step="25" [(ngModel)]="pitch" [disabled]="playing || pressing"></label>
+    <hr>
+    <p>On this device · {{progress.attempts}} scored<br>Average {{progress.attempts ? (progress.total/progress.attempts).toFixed(0) : 0}}% · Best {{progress.best}}%</p>
+  </aside>
+</div>
+@if (mode === 'Player') {
+  <h3>Hear a letter or number</h3>
+  <p>Early landline operators listened to a sounder. This trainer renders each phrase in modern International Morse, including the historical exercises.</p>
+  <p>A dash lasts three dots. Select a character to hear it without changing your text.</p>
+  <div class="letters">
+    @for (l of letters; track l.char) {
+      <button (click)="play(l.char)" [attr.aria-label]="'Play '+l.char">{{l.char}} <span>{{l.code}}</span></button>
+    }
+  </div>
+}

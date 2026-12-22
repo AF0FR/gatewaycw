@@ -50,6 +50,7 @@
     </svg>
   </section>
 
+  <div class="daily"><a routerLink="/learn" [state]="{daily:true}">Daily dispatch · Copy today’s Morse challenge →</a></div>
   <gcw-community class="bulletins" />
   <section class="feature">
     <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
@@ -121,28 +122,51 @@
         <p>We’ll post weekend operating hours, frequencies and the special event call sign here.</p>
       </details>
     </article>
-    <a routerLink="/nets">How to check in →</a>
+    <div class="actions">
+      <a routerLink="/nets">How to check in →</a>
+      <a routerLink="/history" fragment="line">The People’s Line →</a>
+      <a routerLink="/learn" [state]="{net:true}">Rehearse a check-in →</a>
+    </div>
+    <gcw-event-log />
   </section>
 }
 @case ('history') {
+  <section class="timeline">
+    <div><small>Interactive timeline · 1776–2027</small><h2>From ferry to radio</h2></div>
+    <div class="choices">
+      @for (item of milestones; track item.year) {
+        <button (click)="selected=item" [attr.aria-pressed]="selected===item">{{item.year}}</button>
+      }
+    </div>
+    <article aria-live="polite">
+      <small>{{selected.year}}</small>
+      <h3>{{selected.title}}</h3><p>{{selected.text}}</p>
+      <div class="actions">
+        @if (selected.anchor) {
+          <a routerLink="/history" [fragment]="selected.anchor">Read the account ↓</a>
+        } @else { <a routerLink="/events">Visit the event →</a> }
+        <button (click)="loadDispatch(selected.practice)">Hear a related phrase →</button>
+      </div>
+    </article>
+  </section>
   <section id="history">
     <div><small>02 / Local history</small><h2>The road before the wire</h2>
       <p>From St. Louis, follow the Mississippi south to the mouth of the Meramec. Long before anyone strung a wire here, a traveler heading south had to solve a practical problem. How do you get across?</p>
-      <h3>1776 · Crossing the Meramec</h3>
+      <h3 id="ferry">1776 · Crossing the Meramec</h3>
       <p>Under Spanish rule, the lieutenant governor offered land to anyone who would establish a ferry on the Meramec. Jean Baptiste Gamache took up the offer about a mile upstream from the river’s mouth. The crossing linked the settlements of St. Louis and Ste. Genevieve.</p>
     </div>
     <article>
-      <h3>1789 · The King’s Trace</h3>
+      <h3 id="trace">1789 · The King’s Trace</h3>
       <p>Long before it carried messages by wire, this road carried travelers. A Jefferson County history traces the King’s Trace, also called El Camino Real, to an Indigenous trail marked as a road in 1789. South of St. Louis, travelers crossed the Meramec at Gamache’s ferry.</p>
       <p>Follow the county account past the ferry through the places we know today as Kimmswick and Sulphur Springs. The road continued toward Ste. Genevieve and New Madrid.</p>
       <a href="https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2">Read the Jefferson County history (PDF, p. 2) ↗</a>
     </article>
-    <div><small>1844 – 1849</small><h2>A message outruns the mail</h2>
+    <div><small>1844 – 1849</small><h2 id="paper">A message outruns the mail</h2>
       <p>Imagine pressing a key in Washington and moving a pencil in Baltimore. On May 24, 1844, Samuel Morse sent “What hath God wrought?” from the Capitol to Alfred Vail at Baltimore’s Mount Clare railroad depot.</p>
       <p>The strips below show how a message became a physical record. Look closely at the handwritten letters beneath the marks. Morse wrote them in pencil and Annie Ellsworth traced them in ink.</p>
     </div>
     <article>
-      <h3>December 19, 1847 · News from across the river</h3>
+      <h3 id="letter">December 19, 1847 · News from across the river</h3>
       <p>In a letter from St. Louis, Henry S. Carter told Harriet V. Reel the line had reached the opposite bank. He imagined hearing from her every day. A second note in the same record describes a hoped-for New Year’s greeting, if the crew could get wires across the Mississippi in time.</p>
       <a href="https://mohistory.mobiusconsortium.org/repositories/2/archival_objects/17070">Read the Missouri Historical Society’s letter excerpts ↗</a>
       <p>Immigration was swelling the city. Housing was scarce, and a cholera epidemic struck in 1849. A <a href="https://npgallery.nps.gov/GetAsset/b14b36d1-12cd-468f-af94-e76a23fbc4b7#page=11">National Register study of the region</a> puts the city’s population at about 63,500 in 1848 and 100,000 just five years later.</p>
@@ -161,7 +185,7 @@
     <article>
       <h3>March 21 · St. Louis to Cape Girardeau</h3>
       <p>A history of St. Louis records the opening of service between these two Missouri river towns. It describes this section as the last northern link in a longer project to reach New Orleans.</p>
-      <h3>July 27 · The People’s Line</h3>
+      <h3 id="line">July 27 · The People’s Line</h3>
       <p>The same account dates completion of Henry O’Reilly’s St. Louis–New Orleans line to July 27, 1850. Dispatches traveled between the cities that day. The distinction matters because news from Louisiana had already reached St. Louis over other connections.</p>
       <a href="https://ldsgenealogy.com/MO/books/History-of-Saint-Louis-City-and-County-from-the-earliest-periods-to-the-present-day-including-biographical-sketches-of-representative-men-part-96.htm">Read History of Saint Louis City and County, part 96 ↗</a>
     </article>
@@ -175,10 +199,10 @@
       <figcaption><a href="https://www.loc.gov/item/97683602/">Telegraph stations, 1853 ↗</a> · Charles B. Barr, Library of Congress, Geography and Map Division. Select the map to enlarge it.</figcaption>
     </figure>
     <article>
-      <h3>1853 · Read the map like a customer</h3>
+      <h3 id="rates">1853 · Read the map like a customer</h3>
       <p>Find St. Louis, then follow the Mississippi south toward New Orleans. Now look at the rate table on the left. The prices are for messages sent from Pittsburgh. What would it cost to reach each city?</p>
       <p>Barr mapped a network of stations. At this scale you can investigate connections between cities, but you can’t place an individual pole along today’s road.</p>
-      <h3>1861 – 1866 · Across land and sea</h3>
+      <h3 id="cable">1861 – 1866 · Across land and sea</h3>
       <p>By 1861 a telegraph line crossed the continent. In 1866 a lasting Atlantic cable connection linked North America and Europe. A message could cross an ocean while its sender was still at the telegraph office.</p>
       <a href="https://www.loc.gov/static/collections/samuel-morse-papers/articles-and-essays/collection-highlights/impact-of-the-telegraph.html">Library of Congress · The impact of the telegraph ↗</a>
     </article>
@@ -191,38 +215,65 @@
       </div>
       <figcaption><a href="https://www.loc.gov/item/2006690475/">Saint Louis, MO. in 1855 ↗</a> · Leopold Gast &amp; Brother, Library of Congress. Look for the locomotives, wagons and steamboats in this two-part lithograph. Each could carry a letter. Five years before this scene, a message could already reach New Orleans without boarding any of them.</figcaption>
     </figure>
-    <div><small>1921 · Amateur radio</small><h2>Across the Atlantic by radio</h2>
+    <div><small>1921 · Amateur radio</small><h2 id="radio">Across the Atlantic by radio</h2>
       <p>In December 1921, amateur operator Paul Godley listened in Scotland for stations transmitting from North America. Among the signals he copied was 1BCG in Connecticut. The operators could now send code across the Atlantic without a cable between them.</p>
     </div>
     <article>
       <h3>Listen for a call sign</h3>
-      <p>Try <b>1BCG</b> in the <a routerLink="/learn">Morse player</a>. On a continuous wave (CW) transmitter, pressing the key turns a radio signal on. Releasing it creates the spaces that separate the sounds into letters.</p>
+      <p>Try <b>1BCG</b> in the <a routerLink="/learn" [state]="{dispatch:'1BCG'}">Morse player</a>. On a continuous wave (CW) transmitter, pressing the key turns a radio signal on. Releasing it creates the spaces that separate the sounds into letters.</p>
       <a href="https://www.arrl.org/transatlantic">ARRL · The amateur transatlantic tests ↗</a>
     </article>
   </section>
 }
 @case ('learn') {
-  <section id="learn">
-    <div><small>03 / Learn Morse</small><h2>Listen for the rhythm</h2>
-      <p>American Morse used on landlines included long dashes and pauses inside some letters. Operators listened for the clicks of a sounder. In amateur radio, operators use International Morse and hear a tone as the signal switches on and off.</p>
-      <p>Try E and T. A dash lasts as long as three dots. Then try your call sign.</p>
-    </div>
-    <form #practice="ngForm" (ngSubmit)="play()">
-      <h3>International Morse</h3>
-      <label>Text to play
-        <input name="text" [(ngModel)]="message" maxlength="300" required pattern="[A-Za-z0-9 ]+" [disabled]="playing">
-      </label>
-      <output>{{ practice.invalid || !message.trim() ? 'Enter letters or numbers' : encoded }}</output>
-      <label>Speed · {{ speed }} words per minute
-        <input name="speed" type="range" min="5" max="25" [(ngModel)]="speed" [disabled]="playing">
-      </label>
-      <button [disabled]="playing || practice.invalid || !message.trim()">▶ Play code</button>
-      <button type="button" (click)="stop()" [disabled]="!playing">Stop</button>
-      <p role="status">{{ soundError }}</p>
-    </form>
-  </section>
+  <gcw-trainer id="learn" />
 }
 @case ('archive') {
+  <section class="exhibit">
+    <div><small>Reading room · Library of Congress</small>
+      <h2>Explore the archive</h2>
+      <p>Choose a record to inspect. All four scans open here at adjustable magnification.</p>
+    </div>
+    <div class="choices">
+      @for (item of collection; track item.file) {
+        <button [attr.aria-pressed]="item === artifact" (click)="artifact=item; zoom=100; viewer.scrollTo(0,0)">
+          {{item.year}} · {{item.title}}
+        </button>
+      }
+    </div>
+    <figure>
+      <h3>{{artifact.title}}</h3>
+      <p>{{artifact.kind}} · {{artifact.author}}, {{artifact.year}}</p>
+      <label>Zoom · {{zoom}}%
+        <input type="range" min="100" max="600" step="25" [(ngModel)]="zoom">
+      </label>
+      <div #viewer class="viewer" tabindex="0" role="region" aria-label="Scrollable archive image">
+        <img [src]="'assets/gatewaycw/'+artifact.file" [alt]="artifact.title" [style.width.%]="zoom">
+      </div>
+      <figcaption>{{artifact.detail}}</figcaption>
+      <div class="actions">
+        <a [href]="artifact.source">Library of Congress record ↗</a>
+        <a [href]="'assets/gatewaycw/'+artifact.file">Full image ↗</a>
+        <button (click)="loadDispatch(artifact.practice)">Try a related Morse phrase →</button>
+      </div>
+    </figure>
+  </section>
+  <section class="records">
+    <div>
+      <small>Research catalog</small><h2>Beyond the scans</h2>
+      <label>Search by year, topic or source
+        <input type="search" [(ngModel)]="query" placeholder="Try Meramec or 1921">
+      </label>
+    </div>
+    <div>
+      @for (record of results; track record.url) {
+        <article><small>{{record.year}}</small>
+          <a [href]="record.url">{{record.title}} ↗</a>
+          <div>{{record.desc}}</div>
+        </article>
+      } @empty { <p>No records match. <button (click)="query=''">Clear search</button></p> }
+    </div>
+  </section>
   <section id="archive">
     <div><small>04 / Community archive</small><h2>Help trace the line</h2></div>
     <article>
