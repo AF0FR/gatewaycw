@@ -1,3 +1,4 @@
+import pages from './app/pages.json';
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -15,8 +16,9 @@ bootstrapApplication(App, {
   providers: [
     provideHttpClient(),
     provideRouter([
-      { path: '', component: GatewayCwPage, pathMatch: 'full' },
-      { path: 'gatewaycw', component: GatewayCwPage }
-    ], withInMemoryScrolling({ anchorScrolling: 'enabled' }))
+      ...Object.keys(pages).map(path => ({ path, component: GatewayCwPage })),
+      { path: 'gatewaycw', component: GatewayCwPage },
+      { path: '**', redirectTo: '' }
+    ], withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }))
   ]
 }).catch(console.error);

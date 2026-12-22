@@ -1,23 +1,37 @@
-﻿import { ActivityComponent } from './log.component';
+import { ActivityComponent } from './log.component';
 import { RouteMapComponent } from './route-map.component';
 import { MembershipComponent } from './membership.component';
 import { Component, OnDestroy, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Title } from '@angular/platform-browser';
+import { DatePipe } from '@angular/common';
+import { nextSlot, calendar } from './schedule';
+import pages from './pages.json';
+import { Meta, Title } from '@angular/platform-browser';
 
 const codes = '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.. ----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(' ');
 const alphabet = new Map(Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', (letter, i) => [letter, codes[i]]));
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, MembershipComponent, ActivityComponent, RouteMapComponent],
+  imports: [DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
   templateUrl: './gateway-cw.page.html',
   styleUrl: './gateway-cw.page.css'
 })
 export class GatewayCwPage implements OnDestroy {
   private title = inject(Title);
-  private originalTitle = this.title.getTitle();
+  private router = inject(Router);
+  private route = inject(ActivatedRoute).snapshot;
+  private path = this.route.url[0]?.path || '';
+  readonly page = (this.path === 'gatewaycw' ? '' : this.path) as keyof typeof pages;
+  readonly anniversary = Date.parse('2027-07-28T00:00:00Z');
+  readonly weekly = nextSlot(Date.now());
+  readonly monthly = nextSlot(Date.now(), true);
+  calendar = calendar;
+  readonly navigation = ['nets', 'events', 'history', 'learn', 'archive', 'members'] as const;
+  readonly labels = { nets:'Nets', events:'Events', history:'History', learn:'Learn Morse', archive:'Archive', members:'Join free' };
+  readonly heading = pages[this.page]?.[0];
+  menu = false;
   private audio?: AudioContext;
   message = 'ST LOUIS';
   speed = 12;
@@ -25,7 +39,25 @@ export class GatewayCwPage implements OnDestroy {
   soundError = '';
 
   constructor() {
-    this.title.setTitle('Gateway CW | From Wire to Wireless');
+    const fragment = this.route.fragment ?? '';
+    if (!this.page) {
+      const legacy = new Map([['membership','members'],['net','nets'],['learn','learn'],['history','history'],['archive','archive']]);
+      const destination = fragment.startsWith('member=') ? 'members' : legacy.get(fragment);
+      if (destination || this.path) {
+        void this.router.navigate(['/' + (destination || '')], {
+          fragment: fragment.startsWith('member=') ? fragment : undefined, replaceUrl: true
+        });
+        return;
+      }
+    }
+    if (this.page === 'learn') this.message = history.state?.dispatch || this.message;
+    const title = this.heading + ' | Gateway CW';
+    this.title.setTitle(title);
+    const meta = inject(Meta);
+    meta.updateTag({name:'description', content:pages[this.page][1]});
+    meta.updateTag({property:'og:title', content:title});
+    meta.updateTag({property:'og:description', content:pages[this.page][1]});
+    meta.updateTag({name:'robots', content:this.page === 'admin' ? 'noindex' : 'index,follow'});
   }
 
   get encoded() {
@@ -34,10 +66,7 @@ export class GatewayCwPage implements OnDestroy {
   }
 
   loadDispatch(text: string) {
-    this.stop();
-    this.message = text;
-    document.getElementById('learn')?.scrollIntoView();
-    document.querySelector<HTMLInputElement>('#learn input[name=speed]')?.focus({preventScroll:true});
+    void this.router.navigate(['/learn'], {state: {dispatch: text}});
   }
 
   async play() {
@@ -83,6 +112,6 @@ export class GatewayCwPage implements OnDestroy {
 
   ngOnDestroy() {
     this.stop();
-    this.title.setTitle(this.originalTitle);
+
   }
 }

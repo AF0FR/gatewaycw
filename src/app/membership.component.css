@@ -14,3 +14,8 @@ strong,b {display:block;font-size:1.6rem}
   button,h2,[role=status] {display:none}
   .certificate {padding:4rem 2rem}
 }
+.preview {margin:1.5rem 0;text-align:center;padding:1rem;border:4px double #943413;background:#fffaf0;overflow-wrap:anywhere}
+.preview b,.preview em {display:block;font-family:Georgia,serif}
+.preview small {text-transform:uppercase;letter-spacing:.12em;color:#943413}
+.certificate {background:#fffaf0;outline:1px solid #943413;outline-offset:-12px;padding:3rem 1.5rem}
+.certificate strong {font-size:clamp(1.8rem,4vw,3rem)}

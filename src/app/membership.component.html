@@ -1,7 +1,8 @@
 ﻿<section aria-labelledby="membership-title">
-  <h2 id="membership-title">Free Gateway CW membership</h2>
+  <h2 id="membership-title">{{ member ? 'Your membership' : recovering ? 'Retrieve your certificate' : token ? 'Verify your email' : 'Free Gateway CW membership' }}</h2>
   @if (member) {
     <div class="certificate">
+      <img src="assets/gatewaycw/emblem.svg" alt="" width="88" height="88" class="mx-auto mb-4">
       <strong>Gateway CW</strong>
       <em>From Wire to Wireless</em>
       <p>Certificate of lifetime membership</p>
@@ -15,7 +16,11 @@
     <p>Confirm your email to view your lifetime membership number and certificate. If you’re already a member, your number stays the same.</p>
     <button [disabled]="busy" (click)="confirm()">Confirm and view membership</button>
   } @else {
+    @if (recovering) {
+      <p>Enter the email you joined with. Your access link opens your original member number and printable certificate.</p>
+    } @else {
     <p>Membership is optional. Everyone can explore the archive and listen to the nets. Join for a permanent GCW number and a printable certificate.</p>
+    }
     <form ngNativeValidate (ngSubmit)="request()">
       @if (!recovering) {
         <label>Name for your certificate
@@ -34,6 +39,13 @@
           Email me about upcoming nets, special events and announcements.
         </label>
         <p>We keep your details private. Leaving this unchecked won’t change an existing subscription.</p>
+      }
+      @if (!recovering && name.trim()) {
+        <div class="preview">
+          <small>Certificate preview</small>
+          <b>{{name.trim()}}</b>{{callsign.toUpperCase()}}
+          <em>Lifetime member · Gateway CW</em>
+        </div>
       }
       <button [disabled]="busy">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
       <button class="switch" type="button" [disabled]="busy" (click)="recovering = !recovering; feedback = ''">

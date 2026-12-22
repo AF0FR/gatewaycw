@@ -1,24 +1,27 @@
 <header id="top">
-  <strong><img src="assets/gatewaycw/emblem.svg" alt="" width="48" height="48">Gateway CW</strong>
-  <nav aria-label="Gateway CW">
-    <a routerLink="." fragment="net">On the air</a>
-    <a routerLink="." fragment="history">History</a>
-    <a routerLink="." fragment="learn">Learn Morse</a>
-    <a routerLink="." fragment="archive">Contribute</a>
-    <a class="join" routerLink="." fragment="membership">Join</a>
+  <a class="brand" routerLink="/"><strong><img src="assets/gatewaycw/emblem.svg" alt="" width="48" height="48">Gateway CW</strong></a>
+  <button class="menu" [attr.aria-expanded]="menu" aria-controls="navigation" (click)="menu = !menu">{{menu ? 'Close' : 'Menu'}}</button>
+  <nav id="navigation" aria-label="Gateway CW" [class.open]="menu">
+    @for (item of navigation; track item) {
+      <a [routerLink]="'/' + item" routerLinkActive="active" ariaCurrentWhenActive="page" [class.join]="item === 'members'" (click)="menu=false">{{labels[item]}}</a>
+    }
   </nav>
-  <a href="https://af0fr.com/">← AF0FR</a>
 </header>
 <main>
+@if (page) { <h1 class="sr-only">{{heading}}</h1> }
+@switch (page) {
+@case ('') {
   <section class="hero">
     <div>
       <small>Telegraph Road · Missouri</small>
       <h1>From Wire<br>to <em>Wireless</em></h1>
-      <p>Discover the story of Telegraph Road, learn Morse code, and join a community of amateur radio operators keeping the tradition alive in St. Louis and beyond.</p>
+      <p>Follow the old telegraph line from St. Louis to the airwaves. Learn Morse, listen in or send your first check-in.</p>
       <div class="actions">
-        <a class="button" routerLink="." fragment="net">View net schedule</a>
-        <a routerLink="." fragment="history">Explore the history ↓</a>
+        <a class="button" routerLink="/members">Join Gateway CW free</a>
+        <a routerLink="/learn">Try Morse code →</a>
       </div>
+      <gcw-activity (practice)="loadDispatch($event)" />
+      <a class="schedule-link" routerLink="/nets">Schedule and check-in instructions →</a>
     </div>
     <svg viewBox="0 0 500 410" aria-hidden="true">
       <defs>
@@ -46,6 +49,17 @@
       </g>
     </svg>
   </section>
+
+  <section class="feature">
+    <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
+    <div><p>Copy historical dispatches on 80, 40 and 20 meters. Return July 27 for the anniversary of the People’s Line.</p><a routerLink="/events">Explore the event →</a></div>
+  </section>
+  <section class="feature">
+    <a routerLink="/history"><img loading="lazy" src="assets/gatewaycw/barr-1853.jpg" alt="Charles Barr’s 1853 telegraph map"></a>
+    <div><small>Field notes · 1853</small><h2>Follow the wire</h2><p>What did it take to send a message across the Meramec? Trace the route on the map and explore the original records.</p><a routerLink="/history">Read the history →</a></div>
+  </section>
+}
+@case ('nets') {
   <section id="net">
     <div>
       <small>01 / On the air</small>
@@ -56,6 +70,8 @@
     <article class="regular-net">
       <h3><span>40m</span> Gateway CW Net</h3>
       <p class="schedule">Every Tuesday · 7 PM Central</p>
+      <div>{{weekly | date:'EEE, MMM d · h:mm a z'}}<br>{{weekly | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
+      <button class="ical" (click)="calendar(weekly, 'Planned 40m Gateway CW')">Add to calendar ↓</button>
       <details>
         <summary>25–30 minutes · Format and opening script</summary>
         <p>After check-ins, net control sends <b>The Weekly Telegraph</b>, a short message from telegraph history. One week you might copy a dispatch about the opening of the St. Louis–New Orleans line. Another might take you inside a railroad telegraph office.</p>
@@ -66,6 +82,8 @@
     <article class="regular-net">
       <h3><span>80m</span> Telegraph Road Roundtable</h3>
       <p class="schedule">First Tuesday of each month · 7:30 PM Central</p>
+      <div>{{monthly | date:'EEE, MMM d · h:mm a z'}}<br>{{monthly | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
+      <button class="ical" (click)="calendar(monthly, 'Planned 80m Roundtable')">Add to calendar ↓</button>
       <details>
         <summary>Open-ended · Format and opening script</summary>
         <p>Settle in for a conversation about telegraph history, equipment and life on the air. Tell us about a key you restored, a landmark along Telegraph Road or the operator who helped you learn CW.</p>
@@ -73,17 +91,7 @@
         <code>CQ GCW GCW GCW DE AF0FR AF0FR K<br>GE ALL WELCOME TO TELEGRAPH ROAD ROUNDTABLE<br>QNI K</code>
       </details>
     </article>
-    <article class="event">
-      <h3>Telegraph Road Special Event</h3>
-      <p class="schedule">Saturday–Sunday, July 24–25, 2027</p>
-      <p>Listen for historical dispatches on 80m, 40m and 20m CW. We may also operate on 15m and 10m if conditions allow.</p>
-      <p class="schedule">Tuesday, July 27, 2027 · 7 PM Central</p>
-      <p>Join the 40m Gateway CW anniversary net to commemorate the completion of the People’s Line between St. Louis and New Orleans on July 27, 1850.</p>
-      <details>
-        <summary>Station details</summary>
-        <p>We’ll post weekend operating hours, frequencies and the special event call sign here.</p>
-      </details>
-    </article>
+    <a routerLink="/events">Telegraph Road Special Event · July 2027 →</a>
     <div>
       <h3>How to check in</h3>
       <p>Operators of all experience levels are welcome. We use NetLogger for check-ins. Each gathering stays on one frequency. When AF0FR leads either net, listen for</p>
@@ -94,6 +102,27 @@
       <a download href="assets/gatewaycw/net-control.txt">Download net control scripts ↓</a>
     </div>
   </section>
+
+}
+@case ('events') {
+  <section id="net"><h2>Special events</h2>
+    <article class="event">
+      <h3>Telegraph Road Special Event</h3>
+      <p class="schedule">Saturday–Sunday, July 24–25, 2027</p>
+      <p>Listen for historical dispatches on 80m, 40m and 20m CW. We may also operate on 15m and 10m if conditions allow.</p>
+      <p class="schedule">Tuesday, July 27, 2027 · 7 PM Central</p>
+      <div>{{anniversary | date:'EEE, MMM d · h:mm a z'}}<br>{{anniversary | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
+      <button class="ical" (click)="calendar(anniversary, 'Gateway CW anniversary net')">Add to calendar ↓</button>
+      <p>Join the 40m Gateway CW anniversary net to commemorate the completion of the People’s Line between St. Louis and New Orleans on July 27, 1850.</p>
+      <details>
+        <summary>Station details</summary>
+        <p>We’ll post weekend operating hours, frequencies and the special event call sign here.</p>
+      </details>
+    </article>
+    <a routerLink="/nets">How to check in →</a>
+  </section>
+}
+@case ('history') {
   <section id="history">
     <div><small>02 / Local history</small><h2>The road before the wire</h2>
       <p>From St. Louis, follow the Mississippi south to the mouth of the Meramec. Long before anyone strung a wire here, a traveler heading south had to solve a practical problem. How do you get across?</p>
@@ -165,10 +194,12 @@
     </div>
     <article>
       <h3>Listen for a call sign</h3>
-      <p>Try <b>1BCG</b> in the <a routerLink="." fragment="learn">Morse player</a>. On a continuous wave (CW) transmitter, pressing the key turns a radio signal on. Releasing it creates the spaces that separate the sounds into letters.</p>
+      <p>Try <b>1BCG</b> in the <a routerLink="/learn">Morse player</a>. On a continuous wave (CW) transmitter, pressing the key turns a radio signal on. Releasing it creates the spaces that separate the sounds into letters.</p>
       <a href="https://www.arrl.org/transatlantic">ARRL · The amateur transatlantic tests ↗</a>
     </article>
   </section>
+}
+@case ('learn') {
   <section id="learn">
     <div><small>03 / Learn Morse</small><h2>Listen for the rhythm</h2>
       <p>American Morse used on landlines included long dashes and pauses inside some letters. Operators listened for the clicks of a sounder. In amateur radio, operators use International Morse and hear a tone as the signal switches on and off.</p>
@@ -188,6 +219,8 @@
       <p role="status">{{ soundError }}</p>
     </form>
   </section>
+}
+@case ('archive') {
   <section id="archive">
     <div><small>04 / Community archive</small><h2>Help trace the line</h2></div>
     <article>
@@ -198,6 +231,17 @@
       <a href="mailto:af0fr.radio@gmail.com?subject=Gateway%20CW%20volunteer">Volunteer for net control ↗</a>
     </article>
   </section>
+}
+@case ('members') {
   <gcw-membership id="membership"></gcw-membership>
+}
+@case ('admin') {
+  <section id="net"><h2>Net control</h2>
+    <gcw-activity [admin]="true" (practice)="loadDispatch($event)" />
+    <p>Times use your device’s time zone. Published messages are public. Nets end automatically after two hours.</p>
+    <a download href="assets/gatewaycw/net-control.txt">Download operator scripts ↓</a>
+  </section>
+}
+}
 </main>
-<footer><strong>Gateway CW</strong><a routerLink="." fragment="top">Back to top ↑</a><a href="https://af0fr.com/">← AF0FR</a></footer>
+<footer><a routerLink="/">Gateway CW</a><a routerLink="/admin">Net control</a><a href="https://af0fr.com/">AF0FR ↗</a></footer>

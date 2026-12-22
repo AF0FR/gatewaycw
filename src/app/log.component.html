@@ -1,4 +1,14 @@
-﻿@if (configuring) {
+@if (admin()) {
+  @if (authorized) {
+    <button class="link" (click)="lock()">Lock controls</button>
+  } @else {
+    <form (ngSubmit)="unlock()" ngNativeValidate>
+      <label>Operator key<input type="password" name="key" required [(ngModel)]="key" autocomplete="current-password"></label>
+      <button [disabled]="busy">Unlock controls</button>
+    </form>
+  }
+}
+@if (configuring) {
   <form ngNativeValidate (ngSubmit)="save()">
     <label>Frequency (MHz)
       <input required name="frequency" inputmode="decimal" pattern="(?=.*[1-9])[0-9]{1,5}(\.[0-9]{1,6})?" maxlength="12"
@@ -18,12 +28,12 @@
 } @else if (scheduled) {
   <div class="row">
     <strong role="status"><span class="standby">Standby</span> {{ current?.frequency }} MHz · Starts {{ scheduled }}</strong>
-    <button class="link" [disabled]="busy" (click)="save()">Cancel net</button>
+    @if (authorized) { <button class="link" [disabled]="busy" (click)="save()">Cancel net</button> }
   </div>
 } @else if (current?.session) {
   <div class="row">
     <strong role="status"><span class="live">Live</span> {{ current?.frequency }} MHz</strong>
-    <button class="link" [disabled]="busy" (click)="save()">End net</button>
+    @if (authorized) { <button class="link" [disabled]="busy" (click)="save()">End net</button> }
   </div>
   @if (current?.message) {
     <div class="message">
@@ -32,14 +42,14 @@
       </button>
       <p [class.blurred]="!revealed" [attr.aria-hidden]="!revealed">{{ current?.message }}</p>
       @if (revealed && practiceText) {
-        <button class="link" (click)="practice.emit(practiceText)">Load in Morse player ↓</button>
+        <button class="link" (click)="practice.emit(practiceText)">Load in Morse player →</button>
       }
     </div>
   }
 } @else if (current) {
   <div class="row">
     <strong role="status">Net offline</strong>
-    <button (click)="configuring = true">Start net</button>
+    @if (authorized) { <button (click)="configuring = true">Start net</button> }
   </div>
 } @else if (!unavailable) {
   Checking net status…
@@ -48,4 +58,12 @@
   <div role="status">{{ unavailable ? 'Live status unavailable.' : feedback }}
     <button class="link" (click)="refresh()">Refresh</button>
   </div>
+}
+@if (!configuring && (scheduled || !current?.session)) {
+  <div class="row timing">
+    <b>{{label}}</b><span class="font-mono tabular-nums">{{countdown}}</span>
+  </div>
+  <div>{{start | date:'EEE, MMM d · h:mm a z'}} · {{start | date:'EEE HH:mm':'UTC'}} UTC</div>
+  @if (!current?.starts_at) { <div>Regular nets await a launch date.</div> }
+  <button class="link" (click)="calendar(start, 'Gateway CW - ' + label)">Add to calendar ↓</button>
 }

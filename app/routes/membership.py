@@ -135,7 +135,7 @@ def request_link(data: Signup):
         description += "\nConfirming also signs you up for Gateway CW net and event announcements."
     try:
         send(data.email, "Your Gateway CW membership link",
-             f"{action}{description}\n\n{SITE}#member={token}\n\n"
+             f"{action}{description}\n\n{SITE}/members#member={token}\n\n"
              "This private link expires in 30 minutes and works once. "
              "If you did not request it or the details are incorrect, ignore this email.")
     except (OSError, EmailConfigurationError, ValueError) as exc:
@@ -192,11 +192,11 @@ def send_member_mail(number, kind, email, name, call, joined):
                 "80m Telegraph Road Roundtable · First Tuesday each month at 7:30 PM Central")
     text = (f"Welcome, {identity}!\n\n{label} · Lifetime member since {joined}\n\n"
             f"Thanks for helping preserve telegraph history. Listen for CQ GCW.\n{schedule}\n\n"
-            f"Check launch details or retrieve your certificate at {SITE}#membership\n\n73, Taylor · AF0FR")
+            f"Check launch details or retrieve your certificate at {SITE}/members\n\n73, Taylor · AF0FR")
     html = (f'<div style="background:#faf5e9;color:#142f30;padding:28px;font:17px Georgia">'
             f'<h1>Gateway CW</h1><i>From Wire to Wireless</i><h2 style="color:#943413">{label}</h2>'
-            + escape(text).replace("\n", "<br>").replace(SITE + "#membership",
-            f'<a href="{SITE}#membership">Gateway CW membership</a>') + '</div>')
+            + escape(text).replace("\n", "<br>").replace(SITE + "/members",
+            f'<a href="{SITE}/members">Gateway CW membership</a>') + '</div>')
     send(email, f"Welcome to Gateway CW — {label}", text, html)
 
 

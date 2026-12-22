@@ -100,3 +100,26 @@ gcw-membership {padding:1.5rem max(6vw,(100% - 1120px)/2)}
 header strong,footer strong {display:flex;align-items:center;gap:.6rem}
 header,footer {flex-wrap:wrap}
 #net gcw-activity {margin-top:1.25rem}
+:host {min-height:100dvh;display:flex;flex-direction:column}
+main {flex:1}
+.brand {text-decoration:none}
+.menu {display:none}
+nav .active {text-decoration:underline;text-underline-offset:6px}
+.join {color:white;background:#943413;padding:.65rem 1rem}
+.join:hover {color:white;background:#752c15}
+.hero {padding-block:clamp(2rem,4vw,4rem)}
+.hero gcw-activity {margin:1.75rem 0 .5rem;background:#fffaf0;border-left:4px solid #416461}
+.schedule-link {font-size:.95rem;font-weight:650}
+.feature {align-items:center}
+.feature img {width:100%;aspect-ratio:1.65;object-fit:cover;border:6px double #795134}
+.feature a {font-weight:650}
+@media(max-width:900px){
+  .menu {display:block;padding:.55rem .9rem}
+  nav {display:none}
+  nav.open {display:grid;width:100%;grid-template-columns:repeat(2,1fr);gap:.5rem}
+  nav a {padding:.5rem}
+  .hero {grid-template-columns:100%}
+  .hero svg {max-width:360px;justify-self:center}
+}
+@media print {header,footer,.sr-only {display:none}}
+button.ical {background:transparent;color:#943413;text-decoration:underline;padding:.75rem 0}

@@ -4,11 +4,53 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/gatewaycw/browser",
   "functions": {
-    "api/index.py": { "includeFiles": "app/**", "maxDuration": 120 }
+    "api/index.py": {
+      "includeFiles": "app/**",
+      "maxDuration": 120
+    }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index" },
-    { "source": "/gatewaycw", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/gatewaycw",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nets",
+      "destination": "/nets.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/events.html"
+    },
+    {
+      "source": "/history",
+      "destination": "/history.html"
+    },
+    {
+      "source": "/learn",
+      "destination": "/learn.html"
+    },
+    {
+      "source": "/archive",
+      "destination": "/archive.html"
+    },
+    {
+      "source": "/members",
+      "destination": "/members.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
   ],
-  "crons": [{ "path": "/api/mail", "schedule": "0 12 * * *" }]
+  "crons": [
+    {
+      "path": "/api/mail",
+      "schedule": "0 12 * * *"
+    }
+  ]
 }

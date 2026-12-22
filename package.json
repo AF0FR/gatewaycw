@@ -5,7 +5,7 @@
   "scripts": {
     "start": "ng serve --poll=1000",
     "start:native-watch": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node --env-file-if-exists=.env scripts/metadata.mjs",
     "watch": "ng build --watch --configuration development"
   },
   "dependencies": {

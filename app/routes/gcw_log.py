@@ -1,10 +1,11 @@
 ﻿"""Public Gateway CW net status. Contact logging stays in NetLogger."""
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import Depends, APIRouter, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FutureDatetime, field_validator
 from typing import Annotated
 
+from app.operator_auth import require_operator
 from app.db import get_connection
 
 router = APIRouter(prefix="/gateway-cw/activity", tags=["Gateway CW"])
@@ -64,7 +65,12 @@ def read_activity(response: Response):
         return current(conn)
 
 
-@router.put("")
+@router.post("/authorize", dependencies=[Depends(require_operator)], status_code=204)
+def authorize():
+    pass
+
+
+@router.put("", dependencies=[Depends(require_operator)])
 def publish(update: StartNet | EndNet):
     with get_connection() as conn:
         if isinstance(update, StartNet):

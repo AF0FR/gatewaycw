@@ -29,13 +29,21 @@ Run `npm start` in a second terminal. Open http://localhost:4200. The Angular de
 2. Push this repository to its own remote and import it as a new Vercel project at the repository root. Use the Angular preset. vercel.json builds the frontend, routes /api requests to api/index.py and schedules mail retries.
 3. Set Vercel production variables from .env.example. Use the new Neon pooled URL for DATABASE_URL. Set GCW_SITE_URL to the full HTTPS origin of this deployment. Set GCW_FOUNDER_EMAIL before registration to reserve member 0001 for AF0FR. Configure a dedicated SMTP sender, host, credentials and port. Defaults use STARTTLS on 587. For implicit TLS use port 465 and SMTP_USE_SSL=true. SMTP_NOTIFICATION_EMAIL is optional for administrator notices. Set CRON_SECRET to a new random secret, for example the output of `openssl rand -hex 32`.
 4. Give previews a separate Neon branch, preview site URL, test sender and separate secrets. Keep production credentials scoped to production. Redeploy after changing settings.
-5. Verify /api/gateway-cw/activity returns JSON, then test signup, the emailed link, printing and recovery with a controlled mailbox. Test scheduling and ending a net on preview. Anyone can publish or end a net, as on the original site. Messages are public and nets expire two hours after starting. Contact logging stays in NetLogger.
+5. Verify /api/gateway-cw/activity returns JSON, then test signup, the emailed link, printing and recovery with a controlled mailbox. Test scheduling and ending a net on preview. Only operators can schedule, publish, cancel or end nets. Messages are public and nets expire two hours after starting. Contact logging stays in NetLogger.
 
 Verification emails send immediately. Confirmation triggers welcome and optional admin mail. Failed deliveries remain queued for later confirmations and a daily authenticated Vercel cron at 12 UTC. To process due mail manually with the target database and SMTP configured, run `python -c 'from app.routes.membership import flush_mail; flush_mail()'`.
 
+## Operator setup
+
+Generate a separate GCW_OPERATOR_KEY with `openssl rand -hex 32` for each environment. Set it as a server environment variable and share privately with trusted net control operators. Without it, writes are disabled. Open /admin, enter the key and unlock the controls. The key stays in page memory until you lock or navigate away. Rotate the environment variable and redeploy to revoke shared access. Never reuse CRON_SECRET.
+
+The homepage shows the planned weekly or monthly slot until an operator schedules a specific start or goes live. Calendar downloads cover a single occurrence. Recurring schedules use America/Chicago. Confirm launch dates before changing the planned labels.
+
+Set GCW_SITE_URL in the build environment as well as the API. The build generates route metadata, robots.txt and sitemap.xml for that origin. Verify deep links to /nets, /events, /learn, /history, /archive, /members and /admin after deployment.
+
 ## Verification
 
-Run `npm run build`. In the activated Python environment run the following with a disposable direct PostgreSQL URL. Integration tests create and remove isolated schemas and mock email delivery. Without GCW_TEST_URL only validation runs.
+Run `npm run build` and `node --experimental-strip-types --test tests/schedule.test.mjs`. Install test dependencies with `python -m pip install -r tests/requirements.txt`. In the activated Python environment run the following with a disposable direct PostgreSQL URL. Integration tests create and remove isolated schemas and mock email delivery. Without GCW_TEST_URL only validation and operator tests run.
 
 ```sh
 GCW_TEST_URL='postgresql://user:password@localhost/gcw_test' python -m unittest discover -s tests -v
