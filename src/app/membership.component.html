@@ -67,7 +67,7 @@
       <button [attr.aria-pressed]="recovering" [disabled]="busy" (click)="recovering=true; feedback=''">Member sign-in</button>
     </div>
     @if (recovering) {
-      <p>Enter the email you joined with. Your access link opens your original member number and printable certificate.</p>
+      <p>Already confirmed your membership? Enter the email you joined with. First time here, including administrators? Choose Join free above to create your membership.</p>
     } @else {
     <p>Membership is optional. Everyone can explore the archive and listen to the nets. Join for a permanent GCW number and a printable certificate.</p>
     }
@@ -97,7 +97,8 @@
           <em>Lifetime member · Gateway CW</em>
         </div>
       }
-      <button [disabled]="busy">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
+      @if (remaining) { <p>Too many requests. Try again in {{remaining}} seconds.</p> }
+      <button [disabled]="busy || remaining > 0">{{ busy ? 'Sending…' : recovering ? 'Email my access link' : 'Email my confirmation link' }}</button>
 
     </form>
   }

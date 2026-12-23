@@ -35,7 +35,21 @@ export class MembershipComponent {
   private fragment = inject(ActivatedRoute).snapshot.fragment ?? '';
   token = /^member=[A-Za-z0-9_-]{43}$/.test(this.fragment) ? this.fragment.slice(7) : '';
   unsubscribeToken = /^unsubscribe=[A-Za-z0-9_-]{43}$/.test(this.fragment) ? this.fragment.slice(12) : '';
-  recovering = false;
+  recovering = inject(ActivatedRoute).snapshot.queryParamMap.get('mode') === 'signin';
+  remaining = 0;
+  private retryTimer?: number;
+
+  private cooldown(seconds:number) {
+    window.clearInterval(this.retryTimer);
+    const end = Date.now() + seconds * 1000;
+    this.remaining = seconds;
+    this.retryTimer = window.setInterval(() => {
+      this.remaining = Math.max(0,Math.ceil((end-Date.now())/1000));
+      if (!this.remaining) window.clearInterval(this.retryTimer);
+    }, 1000);
+  }
+
+  ngOnDestroy() { window.clearInterval(this.retryTimer); }
   name = '';
   callsign = '';
   email = '';
@@ -63,8 +77,8 @@ export class MembershipComponent {
 
   load() {
     this.checking = true;
-    this.http.get<Dashboard>(this.me).pipe(finalize(() => this.checking = false)).subscribe({
-      next: data => { this.member = this.dashboard = data; this.feedback = ''; },
+    this.http.get<Dashboard|null>(this.member ? this.me : this.me+'?optional=true').pipe(finalize(() => this.checking = false)).subscribe({
+      next: data => { this.member = this.dashboard = data ?? undefined; this.feedback = ''; },
       error: err => {
         if (err.status !== 401 || this.member) this.feedback = 'Dashboard unavailable. Reload to try again.';
       }
@@ -103,18 +117,24 @@ export class MembershipComponent {
   }
 
   request() {
-    if (this.busy) return;
+    if (this.busy || this.remaining) return;
     this.busy = true;
     this.feedback = '';
     const signup = this.recovering ? {} : { name: this.name.trim(), callsign: this.callsign.trim(), announcements: this.announcements };
     this.http.post(this.endpoint + '/request', { ...signup, email: this.email.trim() })
       .pipe(finalize(() => this.busy = false)).subscribe({
         next: () => {
-          this.feedback = (this.recovering ? 'If you’re a member, check your inbox.' : 'Check your inbox to confirm your membership.')
+          this.feedback = (this.recovering ? 'If you’ve already joined, check your inbox. For a first visit, choose Join free.' : 'Check your inbox to confirm your membership.')
             + ' The link expires in 30 minutes. Check your spam folder too.';
         },
         error: err => {
-          this.feedback = err.status === 429 ? 'Please wait five minutes before trying again. Hourly limits may also apply.'
+          if (err.status === 429) {
+            const seconds = Number(err.headers.get('Retry-After'));
+            this.cooldown(seconds > 0 ? seconds : 300);
+            this.feedback = '';
+            return;
+          }
+          this.feedback = err.status === 503 ? 'Email delivery is unavailable. Please contact the site administrator.'
             : err.status === 422 ? 'Check your email and name. Use a base call sign with letters and numbers or leave it blank.'
             : 'We couldn’t send the link. Please try again later.';
         }

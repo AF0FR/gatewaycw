@@ -12,3 +12,4 @@ SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", SMTP_USERNAME).strip()
 SMTP_NOTIFICATION_EMAIL = os.getenv("SMTP_NOTIFICATION_EMAIL", "").strip()
 SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "false").lower() in {"1", "true", "yes"}
 SMTP_USE_STARTTLS = os.getenv("SMTP_USE_STARTTLS", "true").lower() in {"1", "true", "yes"}
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()

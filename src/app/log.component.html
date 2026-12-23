@@ -2,7 +2,7 @@
   @if (authorized) {
     <button class="link" (click)="lock()">Lock controls</button>
   } @else {
-    <p><a href="/members">Sign in through Members</a> with your authorized email.</p>
+    <p><a href="/members?mode=signin">Sign in through Members</a> with your authorized email. First visit? <a href="/members">Join free</a> and confirm that email first.</p>
     <button (click)="unlock(true)" [disabled]="busy">Use my member account</button>
     <details><summary>Legacy operator key</summary>
     <form (ngSubmit)="unlock()" ngNativeValidate>

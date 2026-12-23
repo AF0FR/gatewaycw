@@ -56,6 +56,8 @@ Vercel serves Angular and proxies /api requests to https://gatewaycw.onrender.co
 4. Set the same CRON_SECRET in Vercel production and Render for /api/mail. Verify scheduled delivery after deployment. The static rewrite also points preview builds at production. Before preview write tests, change the preview rewrite to a separate backend. Give previews a separate Neon branch, preview site URL, test sender and separate secrets. Keep production credentials scoped to production. Redeploy after changing settings.
 5. Verify /api/gateway-cw/activity returns JSON, then test signup, the emailed link, printing and recovery with a controlled mailbox. Test scheduling and ending a net on preview. Only operators can schedule, publish, cancel or end nets. Messages are public and nets expire two hours after starting. Contact logging stays in NetLogger.
 
+For Resend HTTPS delivery on Render Free, set RESEND_API_KEY and SMTP_FROM_EMAIL (a sender on your verified domain). This selects Resend for all application email. Leave SMTP_HOST, SMTP_USERNAME and SMTP_PASSWORD unset. Without RESEND_API_KEY the app uses SMTP. Provider failures never trigger a second send via SMTP.
+
 Verification emails send immediately. Confirmation triggers welcome and optional admin mail. Failed deliveries remain queued for later confirmations and a daily authenticated Vercel cron at 12 UTC. To process due mail manually with the target database and SMTP configured, run `python -c 'from app.routes.membership import flush_mail; flush_mail()'`.
 
 ## Deployment verification

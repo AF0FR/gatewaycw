@@ -195,6 +195,23 @@ class CommunityTests(unittest.TestCase):
         with TestClient(app,client=("192.0.2.7",1234)) as other:
             self.assertEqual(other.post(url,json={"email":"two@example.org"}).status_code,202)
 
+    def test_first_visit_from_signin(self):
+        self.assertIsNone(self.client.get(self.base+"/me?optional=true").json())
+        self.assertEqual(self.client.get(self.base+"/me").status_code,401)
+        url = self.root+"/membership/request"
+        data = {"email":"new@example.org"}
+        self.assertEqual(self.client.post(url,json=data).status_code,202)
+        self.mail.assert_not_called()
+        signup = dict(data,name="New Member")
+        self.assertEqual(self.client.post(url,json=signup).status_code,202)
+        self.mail.assert_called_once()
+        token = re.search(r"#member=(\S+)",self.mail.call_args.args[0].get_content())[1]
+        limited = self.client.post(url,json=signup)
+        self.assertEqual(limited.status_code,429)
+        self.assertTrue(0 < int(limited.headers["retry-after"]) <= 300)
+        self.assertEqual(self.client.post(url,json=data).status_code,202)
+        self.assertEqual(self.client.post(self.root+"/membership/confirm",json={"token":token}).status_code,200)
+
     def test_optional_progress(self):
         self.signup()
         url = self.base + "/practice"

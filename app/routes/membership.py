@@ -134,20 +134,35 @@ def request_link(data: Signup, request: Request = None):
             where gcw_request_limits.hits<%s returning hits
         """, (digest(host), int(os.getenv("GCW_REQUESTS_PER_HOUR") or "40"))).fetchone()
         if not counter:
-            raise HTTPException(429, "Hourly request limit reached")
+            seconds = conn.execute("""
+                select ceil(extract(epoch from started + interval '1 hour' - now()))::int
+                from gcw_request_limits where source=%s
+            """, (digest(host),)).fetchone()[0]
+            raise HTTPException(429, "Hourly request limit reached", headers={"Retry-After": str(max(1, seconds))})
         conn.execute("delete from gcw_requests where requested < now() - interval '1 day'")
+        existing = conn.execute("select 1 from gcw_members where email=%s", (data.email,)).fetchone()
+        # An unknown sign-in must never invalidate a pending registration.
+        if not data.name and not existing:
+            return
         row = conn.execute("""
             insert into gcw_requests(email,name,callsign,digest,announcements) values (%s,%s,%s,%s,%s)
             on conflict(email) do update set requested=now(), name=excluded.name,
                 callsign=excluded.callsign, digest=excluded.digest, announcements=excluded.announcements
             where gcw_requests.requested < now() - interval '5 minutes'
+               or (gcw_requests.name is null and excluded.name is not null and %s)
             returning email
-        """, (data.email, data.name or None, data.callsign or None, digest(token), announcements)).fetchone()
+        """, (data.email, data.name or None, data.callsign or None, digest(token), announcements, not existing)).fetchone()
         if not row:
-            raise HTTPException(429, "Wait five minutes before requesting another link")
-        existing = conn.execute("select 1 from gcw_members where email=%s", (data.email,)).fetchone()
-    if not data.name and not existing:
-        return
+            # Recovery responses must not disclose whether an account exists.
+            if not data.name:
+                return
+            seconds = conn.execute("""
+                select ceil(extract(epoch from requested + interval '5 minutes' - now()))::int
+                from gcw_requests where email=%s
+            """, (data.email,)).fetchone()[0]
+            raise HTTPException(429, "Wait before requesting another link",
+                                headers={"Retry-After": str(max(1, seconds))})
+
     action = "Retrieve your membership" if existing else "Confirm your free lifetime membership"
     description = "" if existing else f"\nName: {data.name}\nCall sign: {data.callsign or 'None'}\n"
     if announcements:
@@ -160,6 +175,7 @@ def request_link(data: Signup, request: Request = None):
     except (OSError, EmailConfigurationError, ValueError) as exc:
         with get_connection() as conn:
             conn.execute("delete from gcw_requests where digest=%s", (digest(token),))
+        log.warning("Membership email failed (%s)", type(exc).__name__)
         raise HTTPException(503, "Unable to send the verification email") from exc
 
 

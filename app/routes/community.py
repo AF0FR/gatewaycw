@@ -76,9 +76,17 @@ def profile(conn, number):
 
 
 @router.get("/me")
-def dashboard(request: Request):
+def dashboard(request: Request, optional: bool = False):
+    if optional and not request.cookies.get("gcw_session"):
+        return None
     with get_connection() as conn:
-        return profile(conn, member_number(conn, request))
+        try:
+            number = member_number(conn, request)
+        except HTTPException as exc:
+            if optional and exc.status_code == 401:
+                return None
+            raise
+        return profile(conn, number)
 
 
 class Preferences(BaseModel):
