@@ -46,16 +46,14 @@ Operators can assign one-hour UTC shifts on the hour. Assignments appear on Nets
 
 Progressive groups on Learn adds a character at 90% accuracy. The pool resets on leaving the page.
 
-## Deployment plan (deferred)
+## Deployment
 
-Gateway CW will use dedicated Vercel hosting for Angular, Render for FastAPI and Neon for PostgreSQL. Before launch, adapt the current Vercel configuration to proxy /api to Render, verify cookies and scheduled mail delivery, and configure backend secrets on Render. Keep the public origin at https://gatewaycw.net.
-
-### Existing Vercel-only configuration (reference)
+Vercel serves Angular and proxies /api requests to https://gatewaycw.onrender.com/api through vercel.json. The root-level Python files and directories are excluded from the Vercel build. Render runs `uvicorn api.index:app --host 0.0.0.0 --port $PORT` with dependencies from requirements.txt.
 
 1. Create a new Neon project for Gateway CW. Use its direct connection string with SSL in DATABASE_URL when running `python -m app.initialize` once per fresh database. This creates the activity, membership, verification, mail and announcement tables. No existing members or subscriptions are imported.
-2. Push this repository to its own remote and import it as a new Vercel project at the repository root. Use the Angular preset. vercel.json builds the frontend, routes /api requests to api/index.py and schedules mail retries.
-3. Set Vercel production variables from .env.example. Use the new Neon pooled URL for DATABASE_URL. Leave GCW_SITE_URL unset to use the Vercel production URL, or set a dedicated HTTPS origin for your custom domain. Set GCW_FOUNDER_EMAIL before registration to reserve member 0001 for AF0FR. Configure a dedicated SMTP sender, host, credentials and port. Defaults use STARTTLS on 587. For implicit TLS use port 465 and SMTP_USE_SSL=true. SMTP_NOTIFICATION_EMAIL is optional for administrator notices. Set CRON_SECRET to a new random secret, for example the output of `openssl rand -hex 32`.
-4. Give previews a separate Neon branch, preview site URL, test sender and separate secrets. Keep production credentials scoped to production. Redeploy after changing settings.
+2. Push this repository to its own remote and import it as a new Vercel project at the repository root. Use the Angular preset. vercel.json builds the frontend, forwards /api requests to Render and schedules mail retries.
+3. Set Render production variables from .env.example. Use the new Neon pooled URL for DATABASE_URL. Set GCW_SITE_URL=https://gatewaycw.net. Set GCW_FOUNDER_EMAIL before registration to reserve member 0001 for AF0FR. Configure a dedicated SMTP sender, host, credentials and port. Defaults use STARTTLS on 587. For implicit TLS use port 465 and SMTP_USE_SSL=true. SMTP_NOTIFICATION_EMAIL is optional for administrator notices. Set CRON_SECRET to a new random secret, for example the output of `openssl rand -hex 32`.
+4. Set the same CRON_SECRET in Vercel production and Render for /api/mail. Verify scheduled delivery after deployment. The static rewrite also points preview builds at production. Before preview write tests, change the preview rewrite to a separate backend. Give previews a separate Neon branch, preview site URL, test sender and separate secrets. Keep production credentials scoped to production. Redeploy after changing settings.
 5. Verify /api/gateway-cw/activity returns JSON, then test signup, the emailed link, printing and recovery with a controlled mailbox. Test scheduling and ending a net on preview. Only operators can schedule, publish, cancel or end nets. Messages are public and nets expire two hours after starting. Contact logging stays in NetLogger.
 
 Verification emails send immediately. Confirmation triggers welcome and optional admin mail. Failed deliveries remain queued for later confirmations and a daily authenticated Vercel cron at 12 UTC. To process due mail manually with the target database and SMTP configured, run `python -c 'from app.routes.membership import flush_mail; flush_mail()'`.

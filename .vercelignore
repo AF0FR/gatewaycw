@@ -37,3 +37,9 @@ backups/
 *.sqlite3
 *.sqlite*-wal
 *.sqlite*-shm
+
+# FastAPI runs on Render
+/api/
+/app/
+/requirements.txt
+/.python-version

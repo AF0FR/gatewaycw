@@ -37,3 +37,14 @@ for (const mode of ['preview','production']) {
     await import('../scripts/smoke.mjs');
   });
 }
+
+test('Vercel forwards API paths to Render and retains scheduled mail', () => {
+  const config = JSON.parse(readFileSync('vercel.json','utf8'));
+  assert.equal(config.functions, undefined);
+  assert.deepEqual(config.rewrites[0], {
+    source:'/api/:path*', destination:'https://gatewaycw.onrender.com/api/:path*'
+  });
+  assert.ok(config.crons.some(job => job.path === '/api/mail'));
+  const ignored = readFileSync('.vercelignore','utf8').split('\n');
+  for (const path of ['/api/', '/app/', '/requirements.txt']) assert.ok(ignored.includes(path));
+});
