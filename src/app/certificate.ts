@@ -66,7 +66,7 @@ export function drawCertificate(canvas:HTMLCanvasElement, member:Recipient, embl
     fill('M'+(x-127)+' 135l6 -4 6 4 -6 4Z M'+(x+115)+' 135l6 -4 6 4 -6 4Z',gold);
   }
   label('TELEGRAPH ROAD',121,'bold 14px sans-serif',ink,353,240,3);
-  label('ST. LOUIS, MISSOURI',121,'bold 14px sans-serif',ink,747,240,2.5);
+  label('EST. 1850 · ST. LOUIS, MO',121,'bold 14px sans-serif',ink,747,240,1.5);
   label('Gateway CW',259,'bold 76px Georgia, serif');
   label(award?'CERTIFICATE OF PARTICIPATION':'CERTIFICATE OF LIFETIME MEMBERSHIP',306,'bold 20px Georgia, serif',rust,550,860,4);
   label(award?'Presented to':'This certifies that',363,'italic 26px Georgia, serif');
