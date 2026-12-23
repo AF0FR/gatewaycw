@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {Component, HostListener, OnDestroy, NgZone, inject} from '@angular/core';
+import {ChangeDetectionStrategy,Component, HostListener, OnDestroy, NgZone, inject} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {accuracy, clean, daily, encode, letters, notes, randomCall} from './morse';
 
@@ -7,6 +7,7 @@ type Mode = 'Progressive groups'|'Player'|'Daily dispatch'|'Call signs'|'Net pra
 const empty = () => ({attempts:0, total:0, best:0, day:'', score:0});
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'gcw-trainer',
   imports:[FormsModule],
   templateUrl:'./trainer.component.html',

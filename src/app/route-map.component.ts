@@ -1,4 +1,4 @@
-﻿import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+﻿import {ChangeDetectionStrategy, AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import {plat} from './collection';
 import * as L from 'leaflet';
 
@@ -8,6 +8,7 @@ const network = 'https://www.uspcs.org/wp-content/uploads/2018/08/ASCC-Vol_III-4
 const line = 'https://ldsgenealogy.com/MO/books/History-of-Saint-Louis-City-and-County-from-the-earliest-periods-to-the-present-day-including-biographical-sketches-of-representative-men-part-96.htm';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'gcw-route-map',
   standalone: true,
   template: `

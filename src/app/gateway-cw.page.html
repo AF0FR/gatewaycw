@@ -112,7 +112,7 @@
       <a routerLink="/learn" [state]="{daily:true}">Daily challenge →</a></div>
     </div>
   </section>
-  <gcw-community class="bulletins" />
+  @defer (on immediate) { <gcw-community class="bulletins" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
   <section class="feature">
     <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
     <div><p>Copy historical dispatches on 80, 40 and 20 meters. Return July 27 for the anniversary of the People’s Line.</p><a routerLink="/events">Explore the event →</a></div>
@@ -154,7 +154,7 @@
         <code>CQ GCW GCW GCW DE AF0FR AF0FR K<br>GE ALL WELCOME TO TELEGRAPH ROAD ROUNDTABLE<br>QNI K</code>
       </details>
     </article>
-    <gcw-community mode="nets" />
+    @defer (on immediate) { <gcw-community mode="nets" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
     <a routerLink="/events">Telegraph Road Special Event · July 2027 →</a>
     <div>
       <h3>How to check in</h3>
@@ -368,7 +368,7 @@
   </section>
 }
 @case ('learn') {
-  <gcw-trainer id="learn" />
+  @defer (on immediate) { <gcw-trainer id="learn" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
 }
 @case ('archive') {
   <section class="exhibit">
@@ -431,10 +431,10 @@
   </section>
 }
 @case ('directory') {
-  <section id="net"><gcw-community mode="directory" /></section>
+  <section id="net">@defer (on immediate) { <gcw-community mode="directory" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }</section>
 }
 @case ('members') {
-  <gcw-membership id="membership"></gcw-membership>
+  @defer (on immediate) { <gcw-membership id="membership"></gcw-membership> } @error { <p>Unable to load this section. Refresh to retry.</p> }
 }
 @case ('about') {
   <section class="origin">

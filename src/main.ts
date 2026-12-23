@@ -1,11 +1,12 @@
 import pages from './app/pages.json';
-import { Component } from '@angular/core';
+import {ChangeDetectionStrategy, Component, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, withInMemoryScrolling } from '@angular/router';
 import { GatewayCwPage } from './app/gateway-cw.page';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
   imports: [RouterOutlet],
   template: '<router-outlet />'
@@ -14,6 +15,7 @@ class App {}
 
 bootstrapApplication(App, {
   providers: [
+    provideZoneChangeDetection(),
     provideHttpClient(),
     provideRouter([
       ...Object.keys(pages).map(path => ({ path, component: GatewayCwPage })),

@@ -4,7 +4,7 @@ import { CommunityComponent } from './community.component';
 import { ActivityComponent } from './log.component';
 import { RouteMapComponent } from './route-map.component';
 import { MembershipComponent } from './membership.component';
-import { Component, inject } from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -19,6 +19,7 @@ import { TelegraphComponent } from './telegraph.component';
 import { photographs, collection, milestones, records, shaffner, lemay, negatives } from './collection';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [ResearchComponent, OakvilleComponent, TelegraphComponent, TrainerComponent, EventLogComponent, CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
   templateUrl: './gateway-cw.page.html',

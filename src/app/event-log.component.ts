@@ -1,10 +1,11 @@
-import {Component} from '@angular/core';
+import {ChangeDetectionStrategy,Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 
 interface Entry {time:string; frequency:string; call:string; message:string}
 const blank = ():Entry => ({time:'',frequency:'',call:'',message:''});
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'gcw-event-log',
   imports:[FormsModule],
   template: `

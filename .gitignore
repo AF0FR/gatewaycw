@@ -7,3 +7,34 @@ __pycache__/
 .env*
 !.env.example
 *.log
+
+# Local service state, credentials and signing keys
+.neon/
+.render/
+.aws/
+.ssh/
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials*.json
+service-account*.json
+secrets/
+secrets.json
+*.tfstate*
+
+# Database snapshots and working files
+backups/
+*.dump
+*.backup
+*.sql
+*.sql.gz
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite*-wal
+*.sqlite*-shm

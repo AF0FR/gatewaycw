@@ -1,7 +1,8 @@
-import {AfterViewInit, Component, ElementRef, Input, OnDestroy, inject} from '@angular/core';
+import {ChangeDetectionStrategy,AfterViewInit, Component, ElementRef, Input, OnDestroy, inject} from '@angular/core';
 import * as L from 'leaflet';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'gcw-grid-map',
   template:'',
   styles: [':host{display:block;height:20rem;isolation:isolate}']

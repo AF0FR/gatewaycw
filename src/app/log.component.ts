@@ -1,6 +1,6 @@
 import { ResearchComponent } from './research.component';
 import { CommunityComponent } from './community.component';
-import { Component, DestroyRef, inject, input, output } from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { calendar, publishedSlot } from './schedule';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ interface Activity {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   selector: 'gcw-activity',
   imports: [ResearchComponent, CommunityComponent, FormsModule, DatePipe],

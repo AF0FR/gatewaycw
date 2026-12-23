@@ -1,8 +1,9 @@
-import {AfterViewInit, Component, ElementRef, OnDestroy, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy,AfterViewInit, Component, ElementRef, OnDestroy, ViewChild} from '@angular/core';
 import * as L from 'leaflet';
 import {plat} from './collection';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'gcw-oakville',
   template: `
     <figure>

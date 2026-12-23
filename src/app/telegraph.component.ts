@@ -1,8 +1,9 @@
-import {Component, OnDestroy, input} from '@angular/core';
+import {ChangeDetectionStrategy,Component, OnDestroy, input} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {accuracy, clean, encode, letters, notes} from './morse';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'gcw-telegraph',
   imports:[FormsModule],
   templateUrl:'./telegraph.component.html',

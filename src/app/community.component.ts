@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, Input, OnInit } from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
@@ -19,6 +19,7 @@ interface Net {special:boolean; id:number; started:string; ended:string; frequen
 interface Notice {id:number; title:string; body:string; posted:string}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'gcw-community',
   imports: [GridMapComponent, DatePipe, FormsModule, RouterLink],
   templateUrl: './community.component.html',

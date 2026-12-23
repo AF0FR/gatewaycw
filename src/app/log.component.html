@@ -86,6 +86,6 @@
       <p role="status">{{scheduleMessage}}</p>
     </details>
   }
-  <gcw-community mode="operator" [manager]="manager" [credential]="credential" />
+  @defer (on immediate) { <gcw-community mode="operator" [manager]="manager" [credential]="credential" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
   @if (manager) { @defer { <gcw-research [credential]="credential" /> } }
 }

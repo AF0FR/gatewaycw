@@ -6,7 +6,7 @@ Standalone Angular and Tailwind site with a Python FastAPI function and PostgreS
 
 ## Local development
 
-Use Node 22.14+ (22.x), Python 3.12+ and a dedicated PostgreSQL database. From the repository root run
+Use Node 24.15+ (24.x), Python 3.12+ and a dedicated PostgreSQL database. From the repository root run
 
 ```sh
 npm ci
@@ -24,6 +24,19 @@ python -m uvicorn api.index:app --reload
 ```
 
 Run `npm start` in a second terminal. Open http://localhost:4200. The Angular dev server proxies /api to local port 8000. Static content, the map and Morse practice can run with just Angular.
+
+## Dependency and secret checks
+
+Use `nvm use` with the repository’s .nvmrc. Angular 22 runs with TypeScript 6. The app explicitly retains zone-based change detection for HTTP callbacks and timers. The project .npmrc disables dependency lifecycle scripts. Run `npm ci`, `npm audit` and `npm run build` when updating the lockfile. CI fails on high or critical npm findings.
+
+Run `sh scripts/scan-secrets.sh` to scan all local Git refs with redacted output. Linux x86-64 uses a checksum-verified Gitleaks release cached under the user cache directory. Other systems need Gitleaks 8.28 or newer on PATH. CI fetches full history. For a new clone with standard Git hooks and no existing pre-push hook, enable local checks with
+
+```sh
+hook=$(git rev-parse --git-path hooks/pre-push)
+test ! -e "$hook" && install -m 755 scripts/scan-secrets.sh "$hook"
+```
+
+Refresh the installed copy after scanner changes. If a hook already exists, integrate the scan into it. Never commit production values, even in the tracked .env.example template.
 
 ## Community tools
 
