@@ -1,6 +1,11 @@
 <header id="top">
   <a class="brand" routerLink="/"><strong><img src="assets/gatewaycw/emblem.svg" alt="" width="48" height="48">Gateway CW</strong></a>
-  <button class="menu" [attr.aria-expanded]="menu" aria-controls="navigation" (click)="menu = !menu">{{menu ? 'Close' : 'Menu'}}</button>
+  <div class="mobile-controls">
+    @if (!menu) {
+      <a routerLink="/nets" routerLinkActive="active" ariaCurrentWhenActive="page">Nets</a>
+    }
+    <button class="menu" [attr.aria-expanded]="menu" aria-controls="navigation" (click)="menu = !menu">{{menu ? 'Close' : 'Menu'}}</button>
+  </div>
   <nav id="navigation" aria-label="Gateway CW" [class.open]="menu">
     @for (item of navigation; track item) {
       <a [routerLink]="'/' + item" routerLinkActive="active" ariaCurrentWhenActive="page" [class.join]="item === 'members'" (click)="menu=false">{{labels[item]}}</a>
