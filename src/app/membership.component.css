@@ -8,17 +8,13 @@ input:not([type=checkbox]) {display:block;width:100%;padding:.5rem;background:wh
 button {display:block;padding:.7rem 1rem;background:#142f30;color:white;border-radius:4px;cursor:pointer}
 button:disabled {opacity:.6}
 .switch {background:none;color:inherit;text-decoration:underline;padding-left:0;text-align:left}
-.certificate {border:5px double #943413;text-align:center;font-family:Georgia,serif;padding:2rem 1rem;margin:1rem auto;overflow-wrap:anywhere}
 strong,b {display:block;font-size:1.6rem}
 @media print {
   button,h2,[role=status] {display:none}
-  .certificate {padding:4rem 2rem}
 }
 .preview {margin:1.5rem 0;text-align:center;padding:1rem;border:4px double #943413;background:#fffaf0;overflow-wrap:anywhere}
 .preview b,.preview em {display:block;font-family:Georgia,serif}
 .preview small {text-transform:uppercase;letter-spacing:.12em;color:#943413}
-.certificate {background:#fffaf0;outline:1px solid #943413;outline-offset:-12px;padding:3rem 1.5rem}
-.certificate strong {font-size:clamp(1.8rem,4vw,3rem)}
 .account {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:1rem 0}
 a {text-decoration:underline;text-underline-offset:4px}
 .dashboard {overflow-wrap:anywhere}
@@ -35,5 +31,11 @@ summary {cursor:pointer;font-weight:600}
 .modes button {flex:auto;border:1px solid #142f30}
 .modes button[aria-pressed=false] {background:transparent;color:#142f30}
 .award {margin:.5rem auto;padding:.4rem;color:#142f30;background:#ffdeb1;font:.95rem system-ui}
-.print-only {display:none}
-@media print {.print-only {display:block}.no-print {display:none}}
+.certificate {display:block;width:100%;height:auto;margin:1.5rem auto;box-shadow:0 3px 18px #142f3026}
+.paper {font-size:.9rem}
+@media print {
+  :host {page:gcw-certificate}
+  section {max-width:none;margin:0}
+  .paper {display:none}
+  .certificate {box-shadow:none;margin:0;width:100%}
+}

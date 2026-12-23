@@ -1,8 +1,9 @@
-import {ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import {drawCertificate, downloadCertificate} from './certificate';
 import { finalize } from 'rxjs';
 
 interface Member {
@@ -167,9 +168,31 @@ export class MembershipComponent {
     return new Date(started).toISOString().slice(0,16).replace('T',' ');
   }
 
-  award = '';
-  print(award = '') {
-    this.award = award;
-    setTimeout(() => window.print());
+  @ViewChild('certificate') certificate?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('emblem') emblem?: ElementRef<HTMLImageElement>;
+  exporting = false;
+  ready = false;
+  pdfError = '';
+
+  preview(canvas: HTMLCanvasElement, emblem:HTMLImageElement) {
+    if (!this.member) return;
+    drawCertificate(canvas,this.member,emblem);
+    this.ready = true;
+  }
+
+  async download(award = '') {
+    if (!this.member || !this.certificate || !this.emblem || this.exporting) return;
+    this.exporting = true;
+    this.pdfError = '';
+    try {
+      await this.emblem.nativeElement.decode();
+      const canvas = award ? document.createElement('canvas') : this.certificate.nativeElement;
+      drawCertificate(canvas,this.member,this.emblem.nativeElement,award);
+      await downloadCertificate(canvas,'Gateway-CW-'+this.member.number+(award?'-award':'-membership'));
+    } catch {
+      this.pdfError = 'Could not create the PDF. Reload the page and try again.';
+    } finally {
+      this.exporting = false;
+    }
   }
 }

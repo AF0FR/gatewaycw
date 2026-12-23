@@ -30,7 +30,7 @@
           @for (award of awards; track award.count) {
             <div [class.earned]="d.attendance.length >= award.count">
               <strong>{{award.count}}</strong>{{award.name}}
-              @if (d.attendance.length >= award.count) { <button class="award" (click)="print(award.name)">Print award</button> }
+              @if (d.attendance.length >= award.count) { <button class="award" [disabled]="exporting" (click)="download(award.name)">Download award PDF</button> }
               <small>{{d.attendance.length >= award.count ? '✓ Earned' : (award.count - d.attendance.length) + ' to go'}}</small>
             </div>
           }
@@ -39,25 +39,19 @@
           <summary>My check-ins and event certificates ({{d.attendance.length}})</summary>
           @for (n of d.attendance; track $index) {
             @if (n.special) {
-              <button (click)="print('Telegraph Road special event · '+eventTime(n.started)+' UTC · '+n.frequency+' MHz')">Print special event certificate</button>
+              <button [disabled]="exporting" (click)="download('Telegraph Road special event · '+eventTime(n.started)+' UTC · '+n.frequency+' MHz')">Download special event PDF</button>
             }
             <p>{{n.started | date:'MMM d, y · HH:mm':'UTC'}} UTC · {{n.frequency}} MHz</p>
           } @empty { <a routerLink="/nets">Find your first net →</a> }
         </details>
       </div>
     }
-    <div class="certificate">
-      <img src="assets/gatewaycw/emblem.svg" alt="" width="88" height="88" class="mx-auto mb-4">
-      <strong>Gateway CW</strong>
-      <em>From Wire to Wireless</em>
-      <p [class.no-print]="award">Certificate of lifetime membership</p>
-      @if (award) { <p class="print-only">Participation award · {{award}}</p> }
-      <strong>{{ member.name }}</strong>
-      @if (member.callsign) { <b>{{ member.callsign }}</b> }
-      <p>GCW #{{ member.number }} · Member since {{ member.joined }}</p>
-      <em>Telegraph Road · St. Louis, Missouri</em>
-    </div>
-    <button (click)="print()">Print or save as PDF</button>
+    <canvas #certificate class="certificate" width="3300" height="2550" role="img"
+      [attr.aria-label]="'Gateway CW lifetime membership · '+member.name+' '+(member.callsign || '')+' · GCW #'+member.number+' · Member since '+member.joined"></canvas>
+    <img hidden #emblem src="assets/gatewaycw/emblem.svg" alt="" (load)="preview(certificate,emblem)" (error)="pdfError='Certificate artwork unavailable. Reload the page.'">
+    <button [disabled]="exporting || !ready" (click)="download()">{{exporting ? 'Preparing PDF…' : 'Download certificate PDF'}}</button>
+    <p class="paper">US Letter · Landscape · Print the downloaded PDF at actual size.</p>
+    <p role="status">{{pdfError}}</p>
   } @else if (token) {
     <p>Confirm your email to view your lifetime membership number and certificate. If you’re already a member, your number stays the same.</p>
     <button [disabled]="busy" (click)="confirm()">Confirm and view membership</button>
