@@ -1,0 +1,7 @@
+{
+  "/api/**": {
+    "target": "https://gatewaycw.onrender.com",
+    "changeOrigin": true,
+    "secure": true
+  }
+}

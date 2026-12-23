@@ -12,8 +12,16 @@
     }
   </nav>
 </header>
+<ng-template #waterfront>
+      <div class="panorama-scroll" tabindex="0" role="region" aria-label="St. Louis panorama, 1855">
+        <div class="panorama">
+          <a href="assets/gatewaycw/st-louis-left-1855.jpg"><img loading="lazy" width="1024" height="321" src="assets/gatewaycw/st-louis-left-1855.jpg" alt="Left panel of the St. Louis waterfront with a locomotive and a steamboat on the Mississippi"></a>
+          <a href="assets/gatewaycw/st-louis-right-1855.jpg"><img loading="lazy" width="1024" height="320" src="assets/gatewaycw/st-louis-right-1855.jpg" alt="Right panel with warehouses along the levee and wagons on the near bank"></a>
+        </div>
+      </div>
+</ng-template>
 <main>
-@if (page) { <h1 class="sr-only">{{heading}}</h1> }
+@if (page && page !== 'history') { <h1 class="sr-only">{{heading}}</h1> }
 @switch (page) {
 @case ('') {
   @if (homeNet.current?.session && !homeNet.scheduled) {
@@ -22,11 +30,12 @@
   <section class="hero" id="story">
     <div>
       <small>South St. Louis County · Missouri</small>
-      <h1>The wire that named <em>Telegraph Road</em></h1>
-      <p>Before the poles went up, travelers knew the road as the King’s Trace. After 1850, the telegraph wire along that old trail gave the road a new name.</p>
+      <h1>Gateway CW</h1>
+      <p>In 1850, telegraph operators sent dispatches between St. Louis and New Orleans over the People’s Line. Here in south St. Louis County, the wire gave Telegraph Road its name.</p>
+      <p>Gateway CW is an amateur radio group exploring that history through local records, Morse practice and on-air gatherings.</p>
       <div class="actions">
-        <a class="button" routerLink="/" fragment="crossing">Trace the wire ↓</a>
-        <a routerLink="/history">Explore the timeline →</a>
+        <a class="button" routerLink="/history">Read the Telegraph Road story →</a>
+        <a routerLink="/nets">Find a net →</a>
       </div>
     </div>
     <svg viewBox="0 0 500 410" aria-hidden="true">
@@ -56,72 +65,66 @@
     </svg>
   </section>
 
-  <div class="wire-dates">
-    <a routerLink="/" fragment="trail"><b>1789</b> The trail</a>
-    <a routerLink="/" fragment="line"><b>1850</b> The wire</a>
-    <a routerLink="/" fragment="crossing"><b>1853</b> The cable</a>
+  <div class="wire-dates" role="group" aria-label="Historical timeline">
+    <a routerLink="/history" fragment="trace"><b>1789</b> King’s Trace</a>
+    <a routerLink="/history" fragment="line"><b>1850</b> People’s Line</a>
+    <a routerLink="/history" fragment="meramec"><b>1853</b> River cable</a>
   </div>
-  <section class="feature origin">
-    <article id="trail">
-      <small>01 / The road before the wire</small>
-      <h2>South by ferry</h2>
-      <p>To travel from St. Louis toward Ste. Genevieve, you had to cross the Meramec. Gamache’s ferry carried travelers across about a mile upstream from the river’s mouth.</p>
-      <p>In 1789, an older Indigenous trail was marked out as the King’s Trace. The road led across the ferry to Kimmswick and points south. Decades later, crews set telegraph poles along the trail.</p>
-      <a href="https://jeffcomohistory.org/LisasHistoryArticles/JeffCountyHistory.pdf#page=2">Jefferson County history · page 2 ↗</a>
+  <section class="home-history">
+    <figure>
+      <ng-container *ngTemplateOutlet="waterfront" />
+      <figcaption><a href="https://www.loc.gov/item/2006690475/">St. Louis in 1855 ↗</a> · Leopold Gast &amp; Brother, Library of Congress.
+        <span class="pan-hint">Scroll sideways to see the full waterfront.</span>
+      </figcaption>
+    </figure>
+      <article>
+        <h2>Telegraph Road</h2>
+        <p>How did an old ferry road get its name? Follow the telegraph builders south from St. Louis, trace the river crossings and try sending a message on a working model.</p>
+        <div class="actions"><a routerLink="/history">Explore the timeline →</a><a routerLink="/history" fragment="route">View the route map →</a></div>
+      </article>
+      <article>
+        <h2>Archive</h2>
+        <p>Look up the crossroads at Cliff Cave Road on the 1909 Oakville plat. The collection also includes telegraph office photographs, maps and original documents.</p>
+        <div class="actions"><a routerLink="/archive">Browse the archive →</a><a routerLink="/archive" fragment="archive">Share a lead →</a></div>
+      </article>
+  </section>
+  <section class="feature home-air">
+    <article>
+      <h2>Nets</h2>
+      <p>Listen for a short historical message on the 40m Gateway CW Net or join the 80m Telegraph Road Roundtable.</p>
+      <gcw-activity #homeNet (practice)="loadDispatch($event)" />
+      <a class="schedule-link" routerLink="/nets">Net schedule and check-in instructions →</a>
     </article>
-    <article id="line">
-      <small>02 / The People’s Line</small>
-      <h2>News travels by wire</h2>
-      <p>On March 21, 1850, St. Louis and Cape Girardeau opened telegraph service. That stretch was the last northern link in Henry O’Reilly’s project to connect St. Louis to New Orleans.</p>
-      <p>On July 27, dispatches passed between the two cities over the completed People’s Line. The name Telegraph Road still marks the wire’s passage through south St. Louis County.</p>
-      <a routerLink="/history" fragment="construction">Who built the line? →</a> · <a [href]="lineSource">Read the city history ↗</a>
+    <article>
+      <h2>Events</h2>
+      @for (event of events; track event.title) {
+        <div class="home-event"><small>{{event.date}}</small><h3>{{event.title}}</h3></div>
+      }
+      <a routerLink="/events">Event details and listening log →</a>
     </article>
-  </section>
-  <section id="crossing" class="feature">
-    <div><small>03 / The Meramec crossing</small>
-      <h2>Where did the wire cross?</h2>
-    </div>
-    <div>
-      <p>An 1855 manual records 1,600 feet of underwater cable laid in 1853 where the Meramec meets the Mississippi. How did the wire cross three years earlier? The manual leaves that question open.</p>
-      <div class="actions"><a [href]="cableSource">Read the cable inventory · page 50 ↗</a>
-        <a routerLink="/history" fragment="instrument">Operate the telegraph →</a></div>
-    </div>
-    @defer (on viewport) {
-      <gcw-route-map />
-    } @placeholder {
-      <div class="col-span-full min-h-[340px]">Loading the route map…</div>
-    }
-  </section>
-  <section class="feature artifact">
-    <a routerLink="/history" fragment="oakville" class="plat-detail"><img loading="lazy" width="5366" height="7272" src="assets/gatewaycw/oakville-1909.jpg" alt="Oakville detail from the 1909 county plat showing Telegraph Road and Cliff Cave Road"></a>
-    <div><small>04 / From the archive</small><h2>A crossroads in Oakville</h2>
-      <p>A 1909 plat puts a store and saloon on Telegraph Road at Cliff Cave Road. Compare that corner with today’s map, then help us look for evidence of the earlier poles.</p>
-      <div class="actions"><a routerLink="/history" fragment="oakville">Compare Oakville maps →</a><a routerLink="/archive" fragment="archive">Share a lead →</a></div>
-    </div>
-  </section>
-  <section class="feature radio">
-    <div><small>Gateway CW · Amateur radio</small><h2>From wire to wireless</h2>
-      <p>Today we tell the story of Telegraph Road over the air. Hear the rhythm of International Morse or join a Gateway CW net.</p>
-      @if (stats?.members) { <p><b>{{stats?.members}}</b> members · <b>{{stats?.nets}}</b> completed nets</p> }
-      <div class="actions"><a class="button" routerLink="/learn" [state]="{dispatch:'TELEGRAPH ROAD'}">Hear Telegraph Road →</a><a routerLink="/members">Join free →</a></div>
-    </div>
-    <div><gcw-activity #homeNet (practice)="loadDispatch($event)" /><a class="schedule-link" routerLink="/nets">Schedule and check-in instructions →</a></div>
   </section>
   <section class="dispatch">
     <div><small>Today’s field note · {{dispatch.year}}</small><h3>{{dispatch.title}}</h3>
       <p>{{dispatch.text}}</p>
       <a [routerLink]="dispatch.anchor ? '/history' : '/events'" [fragment]="dispatch.anchor">Read the story →</a>
     </div>
-    <div><small>Morse practice</small><h3>{{dispatch.practice}}</h3>
-      <div class="actions"><button (click)="loadDispatch(dispatch.practice)">Open in Morse player →</button>
+    <div><h2>Learn Morse</h2>
+      <p>Listen to today’s phrase, <b>{{dispatch.practice}}</b>, at your own speed. Try copying it by ear or practice sending with a straight key.</p>
+      <div class="actions"><button (click)="loadDispatch(dispatch.practice)">Play today’s phrase →</button>
+      <a routerLink="/learn">Explore Morse practice →</a>
       <a routerLink="/learn" [state]="{daily:true}">Daily challenge →</a></div>
     </div>
   </section>
-  @defer (on immediate) { <gcw-community class="bulletins" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
-  <section class="feature">
-    <div><small>July 24–25, 2027 · Special event</small><h2>Telegraph Road on the air</h2></div>
-    <div><p>Copy historical dispatches on 80, 40 and 20 meters. Return July 27 for the anniversary of the People’s Line.</p><a routerLink="/events">Explore the event →</a></div>
+  <section class="feature home-members">
+    <div><h2>Members</h2>
+      @if (stats?.members) { <p><b>{{stats?.members}}</b> members · <b>{{stats?.nets}}</b> completed nets</p> }
+    </div>
+    <div>
+      <p>Join Gateway CW for free, retrieve your membership certificate or update your public listing. The directory includes a map of stations that members have chosen to share.</p>
+      <div class="actions"><a class="button" routerLink="/members">Membership →</a><a routerLink="/directory">Member directory and map →</a></div>
+    </div>
   </section>
+  @defer (on immediate) { <gcw-community class="bulletins" /> } @error { <p>Unable to load this section. Refresh to retry.</p> }
 }
 @case ('nets') {
   <section id="net">
@@ -176,10 +179,10 @@
 @case ('events') {
   <section id="net"><h2>Special events</h2>
     <article class="event">
-      <h3>Telegraph Road Special Event</h3>
-      <p class="schedule">Saturday–Sunday, July 24–25, 2027</p>
+      <h3>{{events[0].title}}</h3>
+      <p class="schedule">{{events[0].date}}</p>
       <p>Listen for historical dispatches on 80m, 40m and 20m CW. We may also operate on 15m and 10m if conditions allow.</p>
-      <p class="schedule">Tuesday, July 27, 2027 · 7 PM Central</p>
+      <p class="schedule">{{events[1].date}}</p>
       <div>{{anniversary | date:'EEE, MMM d · h:mm a z'}}<br>{{anniversary | date:'EEE, MMM d · HH:mm':'UTC'}} UTC</div>
       <button class="ical" (click)="calendar(anniversary, 'Gateway CW anniversary net')">Add to calendar ↓</button>
       <p>Join the 40m Gateway CW anniversary net to commemorate the completion of the People’s Line between St. Louis and New Orleans on July 27, 1850.</p>
@@ -197,6 +200,10 @@
   </section>
 }
 @case ('history') {
+  <div class="history-title">
+    <a routerLink="/">Home</a> / Telegraph Road
+    <h1>Telegraph Road</h1>
+  </div>
   <div class="chapters" role="navigation" aria-label="Telegraph Road chapters">
     @for (chapter of chapters; track chapter[0]) {
       <a routerLink="/history" [fragment]="chapter[0]">{{chapter[1]}}</a>
@@ -300,12 +307,7 @@
       <a href="https://www.loc.gov/static/collections/samuel-morse-papers/articles-and-essays/collection-highlights/impact-of-the-telegraph.html">Library of Congress · The impact of the telegraph ↗</a>
     </article>
     <figure>
-      <div class="panorama-scroll" tabindex="0" role="region" aria-label="St. Louis panorama, 1855">
-        <div class="panorama">
-          <a href="assets/gatewaycw/st-louis-left-1855.jpg"><img loading="lazy" width="1024" height="321" src="assets/gatewaycw/st-louis-left-1855.jpg" alt="Left panel of the St. Louis waterfront with a locomotive and a steamboat on the Mississippi"></a>
-          <a href="assets/gatewaycw/st-louis-right-1855.jpg"><img loading="lazy" width="1024" height="320" src="assets/gatewaycw/st-louis-right-1855.jpg" alt="Right panel with warehouses along the levee and wagons on the near bank"></a>
-        </div>
-      </div>
+      <ng-container *ngTemplateOutlet="waterfront" />
       <figcaption><a href="https://www.loc.gov/item/2006690475/">Saint Louis, MO. in 1855 ↗</a> · Leopold Gast &amp; Brother, Library of Congress. Look for the locomotives, wagons and steamboats in this two-part lithograph. Each could carry a letter. Five years before this scene, a message could already reach New Orleans without boarding any of them.</figcaption>
     </figure>
   </section>
@@ -460,7 +462,7 @@
   </section>
 }
 @case ('404') {
-  <section><div><small>404</small><h2>Page not found</h2><p><a routerLink="/">Return to Telegraph Road →</a></p></div></section>
+  <section><div><small>404</small><h2>Page not found</h2><p><a routerLink="/">Return home →</a></p></div></section>
 }
 @case ('admin') {
   <section id="net"><h2>Net control</h2>

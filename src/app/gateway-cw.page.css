@@ -106,7 +106,7 @@ nav .active {text-decoration:underline;text-underline-offset:6px}
 .join {color:white;background:#943413;padding:.65rem 1rem}
 .join:hover {color:white;background:#752c15}
 .hero {padding-block:clamp(2rem,4vw,4rem)}
-.hero gcw-activity {margin:1.75rem 0 .5rem;background:#fffaf0;border-left:4px solid #416461}
+.home-air gcw-activity {margin:1.75rem 0 .5rem;background:#fffaf0;border-left:4px solid #416461}
 .schedule-link {font-size:.95rem;font-weight:650}
 .feature {align-items:center}
 .feature img {width:100%;aspect-ratio:1.65;object-fit:cover;border:6px double #795134}
@@ -190,11 +190,26 @@ button.ical {background:transparent;color:#943413;text-decoration:underline;padd
 .gallery button:is(:hover,[aria-pressed=true]) {background:#142f30;color:#fffaf0}
 #history :is(h2,h3,article),#instrument,#route {scroll-margin-top:1.25rem}
 @media(max-width:700px){.gallery {grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.chapters {display:grid;grid-template-columns:1fr 1fr;gap:.7rem}}
-.plat-detail {display:block;min-width:0;aspect-ratio:1.15;overflow:hidden;border:6px double #795134;background:#f5ecd8}
-.feature .plat-detail img {width:280%;max-width:none;height:auto;aspect-ratio:auto;border:0;transform:translate(-10%,-60%)}
 .steps {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
 .steps button {margin:0;padding:.5rem;font-size:.9rem}
 .steps button:disabled {opacity:.45;cursor:default}
 #equipment figure {align-self:start;grid-column:auto}
 #equipment img {height:18rem}
 #equipment h3 {margin-top:.5rem}
+
+.home-air {align-items:start;background:#f5ecd8}
+.home-event {margin:1.25rem 0;padding-top:1rem;border-top:1px solid #142f3040}
+.home-event h3 {margin-top:.4rem}
+.history-title {background:#142f30;color:#fff1cf;padding:2rem max(6vw,(100% - 1120px)/2) 0;font-size:.93rem}
+.history-title a {color:#ffc38d}
+.history-title h1 {margin:1.2rem 0 0;font-size:clamp(2.6rem,7vw,5rem)}
+@media(max-width:800px){.home-members {gap:.25rem}}
+.home-history {grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 6vw}
+.home-history figure {min-width:0}
+.home-history h2 {margin:0}
+.home-history a {font-weight:650}
+.pan-hint {display:none}
+@media(max-width:800px){
+  .home-history {grid-template-columns:100%;gap:2rem}
+  .pan-hint {display:block;font-style:italic}
+}

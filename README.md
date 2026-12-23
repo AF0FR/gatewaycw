@@ -25,6 +25,12 @@ python -m uvicorn api.index:app --reload
 
 Run `npm start` in a second terminal. Open http://localhost:4200. The Angular dev server proxies /api to local port 8000. Static content, the map and Morse practice can run with just Angular.
 
+### Local frontend with the live API
+
+Run `npm run start:remote` and open http://localhost:4200. Only Angular runs locally. The development server forwards /api requests over HTTPS to gatewaycw.onrender.com, which connects to Neon. No local Python server or database credentials are needed. Visit http://localhost:4200/api/health to check the connection.
+
+**This uses production data.** Submissions, emails and admin actions are real. Membership links open gatewaycw.net and sign-in sessions are separate from localhost. Use `npm start` with a local backend for isolated testing.
+
 ## Dependency and secret checks
 
 Use `nvm use` with the repository’s .nvmrc. Angular 22 runs with TypeScript 6. The app explicitly retains zone-based change detection for HTTP callbacks and timers. The project .npmrc disables dependency lifecycle scripts. Run `npm ci`, `npm audit` and `npm run build` when updating the lockfile. CI fails on high or critical npm findings.

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "ng serve --poll=1000",
+    "start:remote": "ng serve --poll=1000 --proxy-config proxy.remote.json",
     "start:native-watch": "ng serve",
     "build": "ng build && node --env-file-if-exists=.env scripts/metadata.mjs",
     "watch": "ng build --watch --configuration development"

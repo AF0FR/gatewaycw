@@ -7,7 +7,7 @@ import { MembershipComponent } from './membership.component';
 import {ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { calendar } from './schedule';
 import pages from './pages.json';
 import { Meta, Title } from '@angular/platform-browser';
@@ -21,7 +21,7 @@ import { photographs, collection, milestones, records, shaffner, lemay, negative
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
-  imports: [ResearchComponent, OakvilleComponent, TelegraphComponent, TrainerComponent, EventLogComponent, CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
+  imports: [NgTemplateOutlet, ResearchComponent, OakvilleComponent, TelegraphComponent, TrainerComponent, EventLogComponent, CommunityComponent, DatePipe, FormsModule, RouterLink, RouterLinkActive, MembershipComponent, ActivityComponent, RouteMapComponent],
   templateUrl: './gateway-cw.page.html',
   styleUrl: './gateway-cw.page.css'
 })
@@ -31,6 +31,10 @@ export class GatewayCwPage {
   private route = inject(ActivatedRoute).snapshot;
   private path = this.route.url[0]?.path || '';
   readonly page = (this.path === 'gatewaycw' ? '' : this.path) as keyof typeof pages;
+  readonly events = [
+    {title:'Telegraph Road Special Event', date:'Saturday–Sunday, July 24–25, 2027'},
+    {title:'People’s Line anniversary net', date:'Tuesday, July 27, 2027 · 7 PM Central'}
+  ];
   readonly anniversary = Date.parse('2027-07-28T00:00:00Z');
   calendar = calendar;
   readonly navigation = ['history', 'archive', 'nets', 'events', 'learn', 'members'] as const;
@@ -67,6 +71,11 @@ export class GatewayCwPage {
     if (!this.page) {
       inject(HttpClient).get<{members:number;nets:number}>('/api/gateway-cw/community/stats')
         .subscribe({next: stats => this.stats = stats, error: () => undefined});
+      const chapter = new Map([['trail','trace'], ['line','line'], ['crossing','meramec']]).get(fragment);
+      if (chapter) {
+        void this.router.navigate(['/history'], {fragment: chapter, replaceUrl: true});
+        return;
+      }
       const legacy = new Map([['membership','members'],['net','nets'],['learn','learn'],['history','history'],['archive','archive']]);
       const destination = fragment.startsWith('member=') ? 'members' : legacy.get(fragment);
       if (destination || this.path) {
